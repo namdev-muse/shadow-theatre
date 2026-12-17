@@ -1,5 +1,24 @@
 # The Shadow Theatre — devlog
 
+## v0.2.0 — Act II: boat, tower, second moon (2026-12-17, game #50 M2)
+
+Six scenes now, sawtooth pars **7 / 11 / 9 / 13 / 8 / 17**.
+Stage 4, *The Boat on the Paper Sea*, introduces the boat; its
+painted flat amidships is load-bearing (removing it drops par
+13 → 12), so which cutout you slide first around the flat is a
+real decision — nine of the thirteen par steps are pushes.
+Stage 5, *The Tower and Two Moons*, is the rest scene (par 8):
+the tower enters, a second silver moon with it, and the cottage
+already stands where its shadow belongs under the raised lamp —
+the lesson is not moving what is already set. Stage 6, *The
+Harbour at Closing Time* (par 17), fields boat + tower + pine
+against four suns and two moons, and starts with two suns lit:
+the arrangement that keeps them is not the one that finishes.
+All three layouts design-searched against the exact BFS solver,
+bot-gated (random 0/500 in tests, 0/2000 at design time; spam
+and no-input bots fail everywhere). Lamp lever load-bearing in
+stages 5 and 6.
+
 ## v0.1.0 — Act I (2026-12-17, game #50 M1, built locally)
 
 The fiftieth game in the rolling sprint, and the 2D game of its
