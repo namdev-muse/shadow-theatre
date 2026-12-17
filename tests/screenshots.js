@@ -1,0 +1,44 @@
+// The Shadow Theatre v0.1.0 — capture the evidence set into
+// docs/screenshots/ for eye inspection and the README.
+import fs from 'node:fs';
+import path from 'node:path';
+import { launchGame, GAME_DIR } from './browser-harness.js';
+
+const shots = path.join(GAME_DIR, 'docs', 'screenshots');
+fs.mkdirSync(shots, { recursive: true });
+
+const { page, goto, close } = await launchGame({ width: 1280, height: 720 });
+try {
+  await goto('');
+  await page.waitForTimeout(1400); // let the drifting puppets cross
+  await page.screenshot({ path: path.join(shots, 'menu-1280x720.png') });
+
+  for (const n of [1, 2, 3]) {
+    await goto(`?level=${n}`);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(shots, `stage${n}-1280x720.png`) });
+  }
+
+  // motion sequence: anticipation (lamp low) -> lever -> shadows fallen
+  await goto('?level=2');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(shots, 'motion-a-lamp-low-1280x720.png') });
+  await page.keyboard.press('KeyL');
+  await page.waitForTimeout(160);
+  await page.screenshot({ path: path.join(shots, 'motion-b-lever-1280x720.png') });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(shots, 'motion-c-lamp-high-1280x720.png') });
+
+  // win flourish on stage 1
+  await goto('?level=1');
+  await page.evaluate(() => {
+    for (const a of ['E', 'E', 'S', 'W', 'W', 'S', 'S']) window.__shadowTheatre.act(a);
+  });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: path.join(shots, 'win-flourish-1280x720.png') });
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: path.join(shots, 'complete-1280x720.png') });
+  console.log('screenshots written to', shots);
+} finally {
+  await close();
+}
