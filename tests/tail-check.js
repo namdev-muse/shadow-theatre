@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — tail check: the Act III finale
+// The Shadow Theatre v1.0.0 — tail check: the Act III finale
 // clears via its solver path in the real page, stage 3 still
 // teaches the moon, and a wasted-steps run fails honestly.
 import { launchGame, makeChecker } from './browser-harness.js';

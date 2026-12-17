@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — smoke tests for the pure sim + file wiring.
+// The Shadow Theatre v1.0.0 — smoke tests for the pure sim + file wiring.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.5.0', VERSION === '0.5.0');
+check('version is 1.0.0', VERSION === '1.0.0');
 check('package.json version matches', JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version === VERSION);
 check('12 stages (three acts of four)', STAGES.length === 12 &&
   ['Act I','Act II','Act III'].every((a) => STAGES.filter((s) => s.act === a).length === 4));

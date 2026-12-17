@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — capture the evidence set into
+// The Shadow Theatre v1.0.0 — capture the evidence set into
 // docs/screenshots/ for eye inspection and the README.
 import fs from 'node:fs';
 import path from 'node:path';

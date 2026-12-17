@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — headless render check: menu, stage 1
+// The Shadow Theatre v1.0.0 — headless render check: menu, stage 1
 // keyboard playthrough to a win, denial, pause, accessibility
 // toggles, and a size sweep (screenshots saved for eye inspection).
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ for (const size of sizes) {
   try {
     await goto('');
     check(`${tag} menu mode`, await page.evaluate(() => window.__shadowTheatre.mode()) === 'menu');
-    check(`${tag} version hook 0.5.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.5.0');
+    check(`${tag} version hook 1.0.0`, await page.evaluate(() => window.__shadowTheatre.version) === '1.0.0');
     check(`${tag} 12 stage cards`, await page.locator('.stage-card').count() === 12);
     check(`${tag} 3 act headings with completion counts`,
       await page.locator('.act-heading').count() === 3 &&
