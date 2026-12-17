@@ -1,4 +1,4 @@
-/* The Shadow Theatre v0.4.0 — ticket-stub UI kit.
+/* The Shadow Theatre v0.5.0 — ticket-stub UI kit.
    Oxblood, brass, warm cream paper, ink. Nothing generic:
    perforated ticket panels, brass direction pads, carved serif. */
 :root {
@@ -43,27 +43,33 @@ body {
 /* ---- HUD ---- */
 #hud { position: fixed; inset: 0; pointer-events: none; }
 .hud-ticket {
-  position: absolute; top: 18px; left: 18px; display: flex;
-  max-width: 398px; pointer-events: auto;
+  position: absolute; top: 14px; left: 18px; display: flex;
+  width: auto; max-width: min(748px, calc(100vw - 548px)); pointer-events: auto;
 }
-.hud-main { padding: 10px 16px 12px 12px; }
+.hud-main { padding: 8px 16px 9px 12px; display: flex; gap: 16px; align-items: center; flex: 1; min-width: 0; }
+.hud-left { flex: none; }
 .hud-stage {
   font-variant: small-caps; letter-spacing: .12em; font-weight: bold;
-  color: var(--oxblood); font-size: 19px;
+  color: var(--oxblood); font-size: 17px; white-space: nowrap;
 }
 .hud-row { display: flex; gap: 18px; align-items: center; margin-top: 2px; }
 .hud-steps { text-align: center; line-height: 1; }
-.hud-steps span { font-size: 46px; font-weight: bold; color: var(--oxblood); }
+.hud-steps span { font-size: 40px; font-weight: bold; color: var(--oxblood); }
 .hud-steps small { display: block; font-variant: small-caps; letter-spacing: .15em; color: #7a5a28; }
-.hud-meta { font-size: 15px; line-height: 1.45; color: #4d3a1e; }
+.hud-meta { font-size: 14.5px; line-height: 1.38; white-space: nowrap; color: #4d3a1e; }
 #hud-suns { font-weight: bold; color: #96690f; }
 .hud-message {
-  margin-top: 6px; min-height: 20px; font-style: italic; font-size: 15px;
-  color: #5d4120; max-width: 360px;
+  font-style: italic; font-size: 15px; line-height: 1.35;
+  color: #5d4120; flex: 1; min-width: 120px; max-width: 300px;
+  border-left: 2px dashed rgba(74,18,22,.35); padding-left: 16px;
 }
+.hud-message:empty { display: none; }
+.hud-steps.low span { color: #8c1d18; animation: steps-pulse 1s ease-in-out infinite; }
+@keyframes steps-pulse { 50% { transform: scale(1.14); } }
+.hud-steps span { display: inline-block; }
 .hud-message.denial { color: #8c1d18; font-style: normal; font-weight: bold; }
 .hud-buttons {
-  position: absolute; top: 18px; right: 18px; display: flex; gap: 8px;
+  position: absolute; top: 14px; right: 18px; display: flex; gap: 8px;
   pointer-events: auto; flex-wrap: wrap; justify-content: flex-end;
 }
 .brass-btn {
@@ -101,24 +107,37 @@ body {
 /* ---- foyer menu ---- */
 #menu, #curtain, #paused {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 20px;
+  padding: 14px 20px;
 }
+#menu { flex-direction: column; justify-content: flex-start; gap: 10px; }
+.menu-marquee {
+  text-align: center; pointer-events: none; animation: marquee-in .7s ease-out;
+  margin-top: 16px; padding: 12px 44px 13px; border-radius: 14px;
+  border: 2px solid var(--brass);
+  background:
+    radial-gradient(circle, #ffd98a 3.2px, rgba(255,217,138,0) 4.2px) 0 5px / 34px 12px repeat-x,
+    radial-gradient(circle, #ffd98a 3.2px, rgba(255,217,138,0) 4.2px) 17px calc(100% - 5px) / 34px 12px repeat-x,
+    linear-gradient(180deg, #571418, #3d0f13 70%, #2b0a0d);
+  box-shadow: 0 16px 44px rgba(0,0,0,.65), inset 0 0 0 4px rgba(201,151,63,.22), inset 0 0 60px rgba(0,0,0,.45);
+}
+@keyframes marquee-in { from { transform: translateY(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .menu-ticket {
-  width: min(960px, 96vw); max-height: 94vh; overflow-y: auto;
-  padding: 24px 38px 18px; text-align: center;
+  width: min(928px, 96vw); max-height: calc(100vh - 168px); overflow-y: auto;
+  padding: 14px 32px 12px; text-align: center;
+  scrollbar-width: thin; scrollbar-color: var(--brass) rgba(74,18,22,.25);
   animation: ticket-in .55s cubic-bezier(.2,1.4,.4,1);
 }
 @keyframes ticket-in {
   from { transform: translateY(34px) rotate(-1.2deg); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-.menu-eyebrow { letter-spacing: .3em; font-size: 12px; color: #8a6420; font-variant: small-caps; }
-.menu-ticket h1 {
-  font-size: clamp(38px, 5.4vw, 56px); line-height: .98; color: var(--oxblood);
-  letter-spacing: .02em; margin: 8px 0 6px;
-  text-shadow: 0 2px 0 rgba(201,151,63,.55);
+.menu-eyebrow { letter-spacing: .32em; font-size: 12.5px; color: var(--brass-bright); font-variant: small-caps; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.menu-marquee h1 {
+  font-size: clamp(40px, 5.6vw, 62px); line-height: 1; color: var(--cream);
+  letter-spacing: .015em; margin: 3px 0 4px; font-variant: small-caps;
+  text-shadow: 0 3px 0 rgba(140,29,24,.85), 0 6px 22px rgba(0,0,0,.75), 0 0 44px rgba(255,196,86,.35);
 }
-.menu-sub { font-style: italic; font-size: 16px; color: #5d4120; max-width: 620px; margin: 0 auto 18px; }
+.menu-sub { font-style: italic; font-size: 16px; color: #f0dcb2; max-width: 680px; margin: 0 auto; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
 #stage-cards { display: block; }
 .act-heading {
   display: flex; align-items: baseline; justify-content: center; gap: 16px;
@@ -149,6 +168,11 @@ body {
 .stage-card .card-act { font-variant: small-caps; letter-spacing: .2em; font-size: 12px; color: #8a6420; }
 .stage-card .card-name { font-size: 20px; font-weight: bold; color: var(--oxblood); margin: 2px 0 4px; }
 .stage-card .card-meta { font-size: 14px; color: #5d4120; line-height: 1.4; }
+.stage-card::before {
+  content: '☀'; position: absolute; top: 7px; right: 12px;
+  font-size: 17px; color: rgba(150,105,15,.55);
+}
+.stage-card:disabled::before { content: '☾'; color: rgba(90,105,120,.6); }
 .stage-card .card-rank {
   position: absolute; top: 8px; right: 12px; font-size: 30px; font-weight: bold;
   color: rgba(150,105,15,.85); transform: rotate(10deg);
@@ -175,12 +199,24 @@ body {
 /* ---- curtain / interval ---- */
 .curtain-ticket { display: flex; animation: ticket-in .45s cubic-bezier(.2,1.4,.4,1); }
 .curtain-main { padding: 24px 34px; text-align: center; }
-.curtain-main h2 { font-size: 38px; color: var(--oxblood); margin-bottom: 6px; }
+.curtain-main { position: relative; }
+.curtain-rank {
+  position: absolute; top: 2px; right: 10px; font-size: 64px; font-weight: bold;
+  color: rgba(150,105,15,.8); transform: rotate(12deg);
+  border: 4px double rgba(150,105,15,.65); border-radius: 50%;
+  width: 86px; height: 86px; line-height: 78px; text-align: center;
+}
+.curtain-rank:empty { display: none; }
+.curtain-main h2 { font-size: 38px; color: var(--oxblood); margin-bottom: 6px; padding-right: 70px; }
 .curtain-main p { font-style: italic; font-size: 17px; color: #5d4120; max-width: 460px; }
 .curtain-buttons { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
 @media (max-width: 760px) {
-  .hud-ticket { max-width: 72vw; }
+  .hud-ticket { width: calc(100vw - 20px); left: 10px; top: 10px; }
+  .hud-main { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .hud-message { border-left: none; padding-left: 0; }
+  .hud-buttons { top: auto; bottom: 196px; right: 10px; }
+  .hud-stage { white-space: normal; }
   .hud-steps span { font-size: 34px; }
   #pads { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); right: 14px; bottom: 14px; }
   .menu-ticket { padding: 22px 18px 16px; }
@@ -188,14 +224,13 @@ body {
 
 /* Short desktop windows: keep all three acts on one ticket */
 @media (max-height: 860px) {
-  .menu-ticket { padding: 14px 30px 12px; }
-  .menu-ticket h1 { font-size: 38px; margin: 4px 0 2px; }
-  .menu-ticket h1 br { display: none; }
-  .menu-sub { font-size: 14px; margin-bottom: 8px; }
-  .act-heading { margin: 9px 0 6px; padding-top: 7px; }
+  .menu-marquee h1 { font-size: 42px; }
+  .menu-sub { font-size: 14.5px; }
+  .menu-ticket { padding: 10px 28px 10px; max-height: calc(100vh - 138px); }
+  .act-heading { margin: 7px 0 5px; padding-top: 6px; }
   .act-name { font-size: 16px; }
-  .stage-card { padding: 8px 12px 7px; }
-  .stage-card .card-name { font-size: 17px; }
+  .stage-card { padding: 7px 12px 6px; }
+  .stage-card .card-name { font-size: 16.5px; }
   .stage-card .card-meta { font-size: 12.5px; line-height: 1.3; }
   .sealed-row { margin-top: 8px; flex-wrap: nowrap; }
   .sealed-chip { font-size: 12.5px; padding: 3px 10px; white-space: nowrap; }
@@ -205,21 +240,21 @@ body {
 
 /* ---- Act III systems ticket (gels / applause / draught) ---- */
 .systems-ticket {
-  position: absolute; left: 18px; bottom: 18px; padding: 10px 16px 12px;
-  pointer-events: auto; max-width: 470px;
+  position: absolute; right: 18px; top: 66px; padding: 10px 16px 12px;
+  pointer-events: auto; width: 330px;
 }
 .systems-title {
   font-variant: small-caps; letter-spacing: .18em; font-weight: bold;
   color: var(--oxblood); font-size: 15px; margin-bottom: 6px;
 }
 .sys-row { display: flex; align-items: center; gap: 7px; margin-top: 6px; flex-wrap: wrap; }
-.sys-label { font-variant: small-caps; letter-spacing: .08em; font-weight: bold; color: #7a5a28; width: 54px; flex: none; }
+.sys-label { font-variant: small-caps; letter-spacing: .06em; font-weight: bold; color: #7a5a28; width: 46px; flex: none; }
 .sys-note { font-style: italic; font-size: 13.5px; color: #5d4120; }
 .gel-btn, .sys-btn {
   font-family: inherit; font-variant: small-caps; letter-spacing: .06em;
-  font-size: 14.5px; font-weight: bold; cursor: pointer; color: #3a2408;
+  font-size: 13.5px; font-weight: bold; cursor: pointer; color: #3a2408;
   background: linear-gradient(180deg, #fff3d6, #ecd9ac);
-  border: 2px solid #a87a2c; border-radius: 999px; padding: 4px 12px;
+  border: 2px solid #a87a2c; border-radius: 999px; padding: 4px 9px;
   box-shadow: 0 2px 0 #8a6420, 0 4px 10px rgba(0,0,0,.35);
   transition: transform .08s, filter .12s;
 }
@@ -229,4 +264,35 @@ body {
 .gel-teal { color: #0f5a5e; border-color: #1f7a7e; background: linear-gradient(180deg, #dcf2f0, #a9d8d4); }
 .gel-btn.active { outline: 3px solid var(--oxblood); outline-offset: 1px; }
 .gust-row { font-style: italic; font-size: 14.5px; color: #4d5a66; font-weight: bold; }
-@media (max-width: 760px) { .systems-ticket { max-width: 62vw; left: 10px; bottom: 10px; } }
+@media (max-width: 760px) { .systems-ticket { width: min(330px, 86vw); right: 10px; top: 118px; } }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--brass-bright); outline-offset: 2px; }
+
+/* ---- portrait: bigger type, two-across cards, roomier pads ---- */
+@media (max-aspect-ratio: 4/5) {
+  .menu-marquee h1 { font-size: 64px; }
+  .menu-eyebrow { font-size: 17px; }
+  .menu-sub { font-size: 21px; max-width: 88vw; }
+  .menu-ticket { max-height: calc(100vh - 250px); padding: 18px 22px 14px; }
+  .act-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .stage-card { width: auto; padding: 16px 18px 13px; }
+  .stage-card .card-act { font-size: 15px; }
+  .stage-card .card-name { font-size: 25px; }
+  .stage-card .card-meta { font-size: 17.5px; }
+  .act-name { font-size: 24px; } .act-sub { font-size: 17px; } .act-count { font-size: 16px; }
+  .sealed-chip { font-size: 17px; } .menu-how { font-size: 18px; } .menu-foot { font-size: 17px; }
+  .hud-ticket { width: calc(100vw - 36px); max-width: none; }
+  .hud-message { max-width: 340px; }
+  .hud-stage { font-size: 23px; }
+  .hud-steps span { font-size: 56px; }
+  .hud-meta { font-size: 19px; }
+  .hud-message { font-size: 19px; }
+  .brass-btn { font-size: 20px; padding: 10px 18px; }
+  .hud-buttons { top: auto; bottom: 330px; }
+  #pads { grid-template-columns: repeat(3, 86px); grid-template-rows: repeat(3, 86px); right: 26px; bottom: 40px; }
+  .pad { font-size: 30px; }
+  .systems-ticket { width: min(440px, 88vw); top: auto; bottom: 340px; right: auto; left: 18px; }
+  .systems-title { font-size: 20px; }
+  .gel-btn, .sys-btn { font-size: 19px; padding: 7px 16px; }
+  .sys-note, .gust-row { font-size: 17.5px; }
+  .curtain-main h2 { font-size: 44px; } .curtain-main p { font-size: 21px; }
+}

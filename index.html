@@ -16,13 +16,15 @@
   <div class="ticket hud-ticket">
     <div class="ticket-stub">ADMIT&nbsp;ONE</div>
     <div class="hud-main">
-      <div id="hud-stage" class="hud-stage">Act I · Stage 1</div>
-      <div class="hud-row">
-        <div class="hud-steps"><span id="hud-steps-left">10</span><small>steps left</small></div>
-        <div class="hud-meta">
-          <div id="hud-suns">☀ 0/2 suns lit</div>
-          <div id="hud-lamp">Lamp: low · shadows climb</div>
-          <div id="hud-par">Par 7 · best —</div>
+      <div class="hud-left">
+        <div id="hud-stage" class="hud-stage">Act I · Stage 1</div>
+        <div class="hud-row">
+          <div class="hud-steps"><span id="hud-steps-left">10</span><small>steps left</small></div>
+          <div class="hud-meta">
+            <div id="hud-suns">☀ 0/2 suns lit</div>
+            <div id="hud-lamp">Lamp: low · shadows climb</div>
+            <div id="hud-par">Par 7 · best —</div>
+          </div>
         </div>
       </div>
       <div id="hud-message" class="hud-message" role="status"></div>
@@ -63,11 +65,13 @@
 
 <!-- Foyer / menu -->
 <div id="menu">
-  <div class="ticket menu-ticket">
-    <div class="menu-eyebrow">✦ &nbsp;EST. TONIGHT · ONE LAMP · ONE SCREEN&nbsp; ✦</div>
-    <h1>The Shadow <br>Theatre</h1>
+  <div class="menu-marquee">
+    <div class="menu-eyebrow">☀ &nbsp;EST. TONIGHT · ONE LAMP · ONE SCREEN&nbsp; ☾</div>
+    <h1>The Shadow Theatre</h1>
     <p class="menu-sub">Step the puppeteer. Push the prop cutouts. Raise and lower
       the lamp — and land every shadow on its golden sun, clear of the silver moon.</p>
+  </div>
+  <div class="ticket menu-ticket">
     <div id="stage-cards"></div>
     <div class="sealed-row" aria-label="Coming in later acts">
       <span class="sealed-chip bound-chip" title="Bound in Act III">● Coloured gels — Act III</span>
@@ -98,6 +102,7 @@
   <div class="ticket curtain-ticket">
     <div class="ticket-stub">ENCORE</div>
     <div class="curtain-main">
+      <div id="curtain-rank" class="curtain-rank" aria-hidden="true"></div>
       <h2 id="curtain-title">The scene is complete</h2>
       <p id="curtain-text"></p>
       <div class="curtain-buttons">

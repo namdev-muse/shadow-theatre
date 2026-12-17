@@ -13,7 +13,7 @@ finish the scene before your steps run out.
 
 ![Stage 6 — The Harbour at Closing Time](docs/screenshots/stage6-1280x720.png)
 
-![Stage 12 — The Whole Company](docs/screenshots/stage12-1280x720.png)
+![Stage 12 — The Whole Company, rose gel in the lamp](docs/screenshots/active-1280x720.png)
 
 ## How to play
 
@@ -104,6 +104,6 @@ solver-certified and bot-gated.
 
 ## Status
 
-v0.4.0 — twelve stages in three acts, depth systems bound in Act III.
+v0.5.0 — twelve stages in three acts, depth systems bound in Act III, PEAK presentation pass.
 Built with vanilla Canvas 2D.
 MIT licensed.
