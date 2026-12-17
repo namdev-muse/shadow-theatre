@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — a shadow-puppet theatre puzzle.
+// The Shadow Theatre v1.0.0 — a shadow-puppet theatre puzzle.
 // Vanilla Canvas 2D, no build step. Pure sim lives in physics.js;
 // this file is presentation, input, audio and save data only.
 import {

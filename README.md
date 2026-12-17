@@ -104,6 +104,6 @@ solver-certified and bot-gated.
 
 ## Status
 
-v0.5.0 — twelve stages in three acts, depth systems bound in Act III, PEAK presentation pass.
+v1.0.0 — twelve stages in three acts, depth systems bound in Act III, PEAK presentation pass (visual scorecard 2.6 avg, no category below 2).
 Built with vanilla Canvas 2D.
 MIT licensed.

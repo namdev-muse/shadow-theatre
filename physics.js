@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.5.0 — pure deterministic sim.
+// The Shadow Theatre v1.0.0 — pure deterministic sim.
 // No DOM, no canvas, no Math.random in the sim. A warm lamp at
 // stage-left throws every cutout's shadow onto the paper screen:
 // shadow cell = cutout cell + projection offset. The lamp height
@@ -24,7 +24,7 @@
 //  (c) draught gusts — on gust stages, every N paid steps a gust
 //      slides loose props one cell in a telegraphed direction.
 
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 
 export const GRID_W = 9;
 export const GRID_H = 6;
