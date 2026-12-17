@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.1.0 — headless render check: menu, stage 1
+// The Shadow Theatre v0.2.0 — headless render check: menu, stage 1
 // keyboard playthrough to a win, denial, pause, accessibility
 // toggles, and a size sweep (screenshots saved for eye inspection).
 import fs from 'node:fs';
@@ -21,8 +21,8 @@ for (const size of sizes) {
   try {
     await goto('');
     check(`${tag} menu mode`, await page.evaluate(() => window.__shadowTheatre.mode()) === 'menu');
-    check(`${tag} version hook 0.1.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.1.0');
-    check(`${tag} 3 stage cards`, await page.locator('.stage-card').count() === 3);
+    check(`${tag} version hook 0.2.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.2.0');
+    check(`${tag} 6 stage cards`, await page.locator('.stage-card').count() === 6);
     check(`${tag} 3 sealed system chips`, await page.locator('.sealed-chip').count() === 3);
     check(`${tag} accessibility toggles present`,
       await page.locator('#opt-shake').count() === 1 && await page.locator('#opt-flash').count() === 1);
@@ -73,6 +73,18 @@ for (const size of sizes) {
       await page.keyboard.press('KeyL');
       await page.waitForTimeout(300);
       check('L toggles lamp high', await page.evaluate(() => window.__shadowTheatre.state().lamp) === 'high');
+      // Act II stages load via deep link and render (boat, tower, harbour)
+      for (const n of [4, 5, 6]) {
+        await goto(`?level=${n}`);
+        await page.waitForTimeout(400);
+        check(`?level=${n} starts stage ${n} playing`,
+          await page.evaluate(() => window.__shadowTheatre.stage()) === n &&
+          await page.evaluate(() => window.__shadowTheatre.mode()) === 'playing');
+        const shot = await page.screenshot({ path: path.join(shots, `stage${n}-1280x720.png`) });
+        check(`stage ${n} screenshot non-trivial`, shot.length > 20000, shot.length + ' bytes');
+      }
+      check('stage 6 HUD names Act II + two moons on its card path',
+        /Act II/.test(await page.locator('#hud-stage').textContent() || ''));
     }
     check(`${tag} no console/page errors`, errors.length === 0, errors.join(' | '));
   } finally {

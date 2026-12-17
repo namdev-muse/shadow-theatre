@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.1.0 — bot gates. The solver bot must clear
+// The Shadow Theatre v0.2.0 — bot gates. The solver bot must clear
 // every stage at par; random / same-direction / alternating-pair /
 // no-input bots must fail every stage (asserted, with metrics).
 import { STAGES, createState, applyAction, solve } from '../physics.js';
