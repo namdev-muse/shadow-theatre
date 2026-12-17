@@ -1,5 +1,19 @@
 # Devlog
 
+## v1.0.0 — release (2026-12-17, game #50 M6)
+
+The release gate. No gameplay, feel or UI code changes from the
+playtested v0.5.0 build — version bump, README and this entry only.
+M1–M5 all shipped live and playtested FUN GO in a real browser
+(Stage 1 par 7, Stage 4 par 13, Stage 12 par 20 at v0.3.0, Stage 11
+par 13 + Stage 10 gust live at v0.4.0, Stage 12 par 19 Rank S at
+v0.5.0). Visual scorecard on active-play captures: 2.6 average, no
+category below 2 — PEAK bar met. Twelve scenes in three acts,
+sawtooth pars 7/11/9/13 · 8/17/11/15 · 11/15/13/19, every par
+solver-certified; random (0/500 per stage), same-direction,
+alternating-pair and no-input bots fail every stage. Final live
+playthrough on the pushed v1.0.0 gates the release tag.
+
 ## v0.5.0 — PEAK graphics + menu max-out (2026-12-17, game #50 M5)
 
 The presentation pass, and a layout defect fix first: the HUD and
