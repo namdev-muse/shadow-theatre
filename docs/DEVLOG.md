@@ -1,5 +1,31 @@
 # Devlog
 
+## v0.5.0 — PEAK graphics + menu max-out (2026-12-17, game #50 M5)
+
+The presentation pass, and a layout defect fix first: the HUD and
+systems tickets used to cover board cells (stage 1's flat, stage
+12's tower). The board now lives in the clear rectangle between
+the HUD strip, the lamp wing, the systems/pads column and the
+footlights, with a render-check gate asserting no ticket or pad
+overlaps a cell. The foyer is a showpiece: an oxblood marquee
+sign with brass bulbs over the live drifting shadow scene, ticket
+cards below with sun/moon corner marks. Authored detail on every
+cutout (scarf tail and coat buttons, baubles and a brass star on
+the pine, lamplit window and chimney smoke on the cottage, sail
+seams and portholes on the boat, banner and stone courses on the
+tower), painted flats in varied tints with hill-and-moon motifs,
+a layered painted backdrop (two hill layers, river, far cottage),
+sun cheeks and sleepy cratered moons, deeper tinted shadows with
+double lit rings, dust motes in the beam, the gel disc visible in
+the lamp, rail notches beside the lamp rail, valance fringe, and
+the audience silhouetted along the bottom. Portrait got a scaled
+UI kit, two-across cards and a lamp wing that is no longer clipped
+by the curtain. Visual scorecard on active-play captures
+(1280x720 + 1920x1080): art direction 3, pieces 3, obstacles 2,
+rewards 3, world 3, materials 2, lighting 3, VFX 2, UI 3,
+performance 2 — average 2.6, no category below 2. Smoke, bot
+48/48, render-check 65/65, tail-check 8/8. Next: M6 release gate.
+
 ## v0.4.0 — Act III binds the depth systems (2026-12-17, game #50 M4)
 
 The three systems seeded in the sim at M1 are live, one at a time
