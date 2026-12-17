@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.2.0 — smoke tests for the pure sim + file wiring.
+// The Shadow Theatre v0.3.0 — smoke tests for the pure sim + file wiring.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,9 +14,10 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.2.0', VERSION === '0.2.0');
+check('version is 0.3.0', VERSION === '0.3.0');
 check('package.json version matches', JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version === VERSION);
-check('6 stages (Act I + Act II)', STAGES.length === 6);
+check('12 stages (three acts of four)', STAGES.length === 12 &&
+  ['Act I','Act II','Act III'].every((a) => STAGES.filter((s) => s.act === a).length === 4));
 check('lamp offsets: low climbs, high falls',
   LAMP_OFFSETS.low.x === 2 && LAMP_OFFSETS.low.y === -1 &&
   LAMP_OFFSETS.high.x === 2 && LAMP_OFFSETS.high.y === 1);
@@ -37,7 +38,8 @@ for (const stage of STAGES) {
 }
 
 // sawtooth pacing
-check('sawtooth pars 7/11/9/13/8/17', STAGES.map((s) => s.par).join('/') === '7/11/9/13/8/17');
+check('sawtooth pars 7/11/9/13/8/17/11/15/10/17/13/20',
+  STAGES.map((s) => s.par).join('/') === '7/11/9/13/8/17/11/15/10/17/13/20');
 // Act II entrances: boat stage 4, tower + second moon stage 5,
 // boat + tower + pine with four suns and two moons stage 6
 check('stage 4 introduces the boat', STAGES[3].props.some((p) => p.kind === 'boat'));
@@ -51,8 +53,23 @@ check('stage 6 starts with two suns lit (the trap)',
 // stage 4's amidships flat is load-bearing for push order
 check('stage 4 flat at (3,3) raises par 12 -> 13',
   solve({ ...STAGES[3], walls: STAGES[3].walls.filter((w) => !(w.x === 3 && w.y === 3)) }).par === 12);
-// lamp toggle is load-bearing in stages 2, 3, 5 and 6
-for (const i of [1, 2, 4, 5]) {
+// Act III: rest / spike / rest / finale; stage 11 starts with a
+// shadow on a moon and one sun lit; stage 10's upstage flat at
+// (5,1) is load-bearing (par 17 -> 15 without it); the finale
+// fields pine + boat + tower under two moons at par 20
+check('stage 11 starts moon-covered with one sun lit (the trap)',
+  evaluate(createState(STAGES[10]), STAGES[10]).moonCovered &&
+  evaluate(createState(STAGES[10]), STAGES[10]).goldLit === 1);
+check('stage 10 flat at (5,1) raises par 15 -> 17',
+  solve({ ...STAGES[9], walls: STAGES[9].walls.filter((w) => !(w.x === 5 && w.y === 1)) }).par === 15);
+check('stage 12 finale: pine + boat + tower, 4 suns, 2 moons, par 20',
+  ['tree', 'boat', 'tower'].every((k) => STAGES[11].props.some((p) => p.kind === k)) &&
+  STAGES[11].gold.length === 4 && STAGES[11].moons.length === 2 && STAGES[11].par === 20);
+check('no gold or moon sits on a painted flat',
+  STAGES.every((st) => [...st.gold, ...st.moons].every((g) =>
+    !st.walls.some((w) => w.x === g.x && w.y === g.y))));
+// lamp toggle is load-bearing in stages 2, 3, 5, 6, 7, 8, 10, 11, 12
+for (const i of [1, 2, 4, 5, 6, 7, 9, 10, 11]) {
   check(`stage ${i + 1} par path uses the lamp lever`, solve(STAGES[i]).path.includes('lamp'));
 }
 // stage 1 teaches pushing

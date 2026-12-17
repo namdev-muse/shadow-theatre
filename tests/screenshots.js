@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.2.0 — capture the evidence set into
+// The Shadow Theatre v0.3.0 — capture the evidence set into
 // docs/screenshots/ for eye inspection and the README.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ try {
   await page.waitForTimeout(1400); // let the drifting puppets cross
   await page.screenshot({ path: path.join(shots, 'menu-1280x720.png') });
 
-  for (const n of [1, 2, 3, 4, 5, 6]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     await goto(`?level=${n}`);
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(shots, `stage${n}-1280x720.png`) });
@@ -38,6 +38,13 @@ try {
   await page.screenshot({ path: path.join(shots, 'win-flourish-1280x720.png') });
   await page.waitForTimeout(1000);
   await page.screenshot({ path: path.join(shots, 'complete-1280x720.png') });
+  // fail state: waste stage 12's budget on lamp toggles
+  await goto('?level=12');
+  await page.evaluate(() => {
+    for (let i = 0; i < 30; i++) window.__shadowTheatre.act('lamp');
+  });
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: path.join(shots, 'fail-1280x720.png') });
   console.log('screenshots written to', shots);
 } finally {
   await close();
