@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.3.0 — smoke tests for the pure sim + file wiring.
+// The Shadow Theatre v0.4.0 — smoke tests for the pure sim + file wiring.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.3.0', VERSION === '0.3.0');
+check('version is 0.4.0', VERSION === '0.4.0');
 check('package.json version matches', JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version === VERSION);
 check('12 stages (three acts of four)', STAGES.length === 12 &&
   ['Act I','Act II','Act III'].every((a) => STAGES.filter((s) => s.act === a).length === 4));
@@ -38,8 +38,8 @@ for (const stage of STAGES) {
 }
 
 // sawtooth pacing
-check('sawtooth pars 7/11/9/13/8/17/11/15/10/17/13/20',
-  STAGES.map((s) => s.par).join('/') === '7/11/9/13/8/17/11/15/10/17/13/20');
+check('sawtooth pars 7/11/9/13/8/17/11/15/11/15/13/19',
+  STAGES.map((s) => s.par).join('/') === '7/11/9/13/8/17/11/15/11/15/13/19');
 // Act II entrances: boat stage 4, tower + second moon stage 5,
 // boat + tower + pine with four suns and two moons stage 6
 check('stage 4 introduces the boat', STAGES[3].props.some((p) => p.kind === 'boat'));
@@ -53,23 +53,77 @@ check('stage 6 starts with two suns lit (the trap)',
 // stage 4's amidships flat is load-bearing for push order
 check('stage 4 flat at (3,3) raises par 12 -> 13',
   solve({ ...STAGES[3], walls: STAGES[3].walls.filter((w) => !(w.x === 3 && w.y === 3)) }).par === 12);
-// Act III: rest / spike / rest / finale; stage 11 starts with a
-// shadow on a moon and one sun lit; stage 10's upstage flat at
-// (5,1) is load-bearing (par 17 -> 15 without it); the finale
-// fields pine + boat + tower under two moons at par 20
-check('stage 11 starts moon-covered with one sun lit (the trap)',
-  evaluate(createState(STAGES[10]), STAGES[10]).moonCovered &&
-  evaluate(createState(STAGES[10]), STAGES[10]).goldLit === 1);
-check('stage 10 flat at (5,1) raises par 15 -> 17',
-  solve({ ...STAGES[9], walls: STAGES[9].walls.filter((w) => !(w.x === 5 && w.y === 1)) }).par === 15);
-check('stage 12 finale: pine + boat + tower, 4 suns, 2 moons, par 20',
-  ['tree', 'boat', 'tower'].every((k) => STAGES[11].props.some((p) => p.kind === k)) &&
-  STAGES[11].gold.length === 4 && STAGES[11].moons.length === 2 && STAGES[11].par === 20);
+// Act III binds the depth systems, one at a time then combined:
+// stage 9 rose gel, stage 10 westward draught, stage 11 rose+teal
+// with the applause economy, stage 12 all systems. Ablation gates:
+// removing a bound system changes par (or makes the scene
+// unwinnable — tinted suns cannot light under clear glass).
+check('stage 9 binds gels only (rose sun, 2 changes)',
+  STAGES[8].gelsEnabled && STAGES[8].gelChanges === 2 &&
+  STAGES[8].gold.some((g) => g.tint === 'rose') && !STAGES[8].gust && !STAGES[8].economyEnabled);
+check('stage 9 gel ablation: untinted par 10 < 11 (gel is load-bearing)',
+  solve({ ...STAGES[8], gold: STAGES[8].gold.map((g) => ({ x: g.x, y: g.y })) }).par === 10);
+check('stage 10 binds the draught only (west every 4)',
+  STAGES[9].gust && STAGES[9].gust.every === 4 && STAGES[9].gust.dir === 'W' &&
+  !STAGES[9].gelsEnabled && !STAGES[9].economyEnabled);
+check('stage 10 gust ablation: no-draught par 16 > 15 (wind does pushing)',
+  solve({ ...STAGES[9], gust: undefined }).par === 16);
+check('stage 10 par path rides 3 gusts', (() => {
+  let st = createState(STAGES[9]), gusts = 0;
+  for (const a of solve(STAGES[9]).path) {
+    const r = applyAction(st, STAGES[9], a);
+    if (r.events.some((e) => e.type === 'gust')) gusts++;
+    st = r.state;
+  }
+  return gusts === 3 && st.status === 'won';
+})());
+check('stage 11 binds rose+teal gels and the applause economy',
+  STAGES[10].gelsEnabled && STAGES[10].economyEnabled &&
+  STAGES[10].gold.some((g) => g.tint === 'rose') &&
+  STAGES[10].gold.some((g) => g.tint === 'teal'));
+check('stage 11 starts moon-covered (the trap)',
+  evaluate(createState(STAGES[10]), STAGES[10]).moonCovered);
+check('stage 11 par path sequences teal then rose (both latch)', (() => {
+  let st = createState(STAGES[10]); const lit = [];
+  for (const a of solve(STAGES[10]).path) {
+    const r = applyAction(st, STAGES[10], a);
+    lit.push(...r.events.filter((e) => e.type === 'gel-lit').map((e) => e.tint));
+    st = r.state;
+  }
+  return lit.join(',') === 'teal,rose' && st.status === 'won';
+})());
+check('stage 11 economy ablation: extra step rescues a wasted line', (() => {
+  // par line + 4 wasted lamp toggles = 17 steps > budget 16: fails
+  // unaided, wins when an extra step is bought with applause.
+  const path = solve(STAGES[10]).path;
+  const wasted = ['lamp', 'lamp', 'lamp', 'lamp', ...path];
+  let st = createState(STAGES[10]);
+  for (const a of wasted) { const r = applyAction(st, STAGES[10], a); if (r.ok) st = r.state; }
+  if (st.status !== 'failed') return false;
+  st = createState(STAGES[10]);
+  const buy = buyExtraStep(st, STAGES[10], 3);
+  if (!buy.ok) return false;
+  st = buy.state;
+  for (const a of wasted) { const r = applyAction(st, STAGES[10], a); if (r.ok) st = r.state; }
+  return st.status === 'won' && st.steps === 17;
+})());
+check('stage 12 finale: gels + economy + southward draught, par 19',
+  STAGES[11].gelsEnabled && STAGES[11].economyEnabled &&
+  STAGES[11].gust && STAGES[11].gust.dir === 'S' && STAGES[11].par === 19);
+check('stage 12 gust ablation: no-draught par 21 > 19',
+  solve({ ...STAGES[11], gust: undefined }).par === 21);
+check('stage 12 gel ablation: untinted par 18 < 19 (rose sun is load-bearing)',
+  solve({ ...STAGES[11], gold: STAGES[11].gold.map((g) => ({ x: g.x, y: g.y })) }).par === 18);
+check('tinted suns cannot light under clear glass (gels necessary)',
+  [8, 10, 11].every((i) => {
+    const st = createState(STAGES[i]);
+    return STAGES[i].gold.every((g, gi) => !g.tint || !evaluate(st, STAGES[i]).coveredGold[gi]);
+  }));
 check('no gold or moon sits on a painted flat',
   STAGES.every((st) => [...st.gold, ...st.moons].every((g) =>
     !st.walls.some((w) => w.x === g.x && w.y === g.y))));
-// lamp toggle is load-bearing in stages 2, 3, 5, 6, 7, 8, 10, 11, 12
-for (const i of [1, 2, 4, 5, 6, 7, 9, 10, 11]) {
+// lamp toggle is load-bearing in stages 2, 3, 5, 6, 7, 8, 11, 12
+for (const i of [1, 2, 4, 5, 6, 7, 10, 11]) {
   check(`stage ${i + 1} par path uses the lamp lever`, solve(STAGES[i]).path.includes('lamp'));
 }
 // stage 1 teaches pushing
@@ -97,7 +151,7 @@ check('push works when far cell free', r.ok && r.state.props[0].x === 0 && r.sta
 r = applyAction({ ...start1, hero: { x: 1, y: 3 }, props: [{ kind: 'tree', x: 0, y: 3 }] }, s1, 'W');
 check('push into stage edge denied by name', !r.ok && /stage edge/.test(r.denial));
 r = applyAction(start1, s1, 'gel:rose');
-check('sealed gel box denied by name at M1', !r.ok && /sealed/.test(r.denial));
+check('gel box denied by name before Act III', !r.ok && /sealed/.test(r.denial));
 
 // lamp toggle costs a step and flips shadow direction
 r = applyAction(start1, s1, 'lamp');
@@ -135,7 +189,7 @@ const replay = () => {
 };
 check('sim is deterministic', replay() === replay());
 
-// --- depth systems seeded at M1 (synthetic stages, bound at M4) ---
+// --- depth systems bound at M4 (synthetic stages) ---
 // (a) gels: tinted gold only counts under matching tint
 const gelStage = {
   id: 98, hero: { x: 1, y: 2 }, lamp: 'low', props: [], walls: [],
@@ -148,6 +202,19 @@ r = applyAction(gs, gelStage, 'gel:teal');
 check('wrong gel does not light a rose sun', r.ok && !evaluate(r.state, gelStage).won && r.state.gelChangesLeft === 1);
 r = applyAction(r.state, gelStage, 'gel:rose');
 check('matching gel lights the sun and wins', r.ok && r.state.status === 'won');
+// latch: once lit under matching gel, the tinted sun stays lit
+const latchStage = {
+  id: 95, hero: { x: 1, y: 2 }, lamp: 'low', props: [], walls: [],
+  gold: [{ x: 3, y: 1, tint: 'rose' }, { x: 5, y: 1 }], moons: [], par: 3, budget: 9,
+  gelsEnabled: true, gelChanges: 3,
+};
+let ls = createState(latchStage);
+ls = applyAction(ls, latchStage, 'gel:rose').state;
+check('rose sun latches under rose gel', ls.lit.length === 1 && evaluate(ls, latchStage).goldLit === 1);
+ls = applyAction(ls, latchStage, 'gel:teal').state;
+ls = applyAction(ls, latchStage, 'E').state;
+ls = applyAction(ls, latchStage, 'E').state;
+check('latched sun stays lit after gel change + move (win)', ls.status === 'won');
 r = applyAction(gs, gelStage, 'gel:none');
 check('re-selecting current gel denied by name', !r.ok && /already/.test(r.denial));
 
@@ -166,7 +233,7 @@ check('nudge denied without enough applause', !buy.ok && /applause/.test(buy.den
 buy = buyExtraStep(es, ecoStage, 3);
 check('extra step costs 3 applause, budget +1', buy.ok && buy.applause === 0 && buy.state.budget === 6);
 buy = buyNudge(start1, s1, 9, 1);
-check('economy sealed at M1 stages', !buy.ok && /later act/.test(buy.denial));
+check('economy denied by name before Act III', !buy.ok && /later act/.test(buy.denial));
 
 // (c) draught gusts slide loose props on schedule
 const gustStage = {
@@ -186,7 +253,9 @@ check('gust slides loose prop east on step 2',
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 check('index.html loads game.js + style.css + favicon',
   index.includes('game.js') && index.includes('style.css') && index.includes('favicon.svg'));
-check('index.html has sealed system chips', (index.match(/sealed-chip/g) || []).length >= 3);
+check('index.html has bound system chips + systems ticket',
+  (index.match(/bound-chip/g) || []).length >= 3 && index.includes('id="systems"') &&
+  index.includes('data-gel="rose"') && index.includes('btn-nudge-l') && index.includes('btn-extra'));
 const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
 check('game.js exposes playtest hooks + deep links',
   game.includes('__shadowTheatre') && game.includes("params.get('level')") && game.includes("params.get('unlock')"));

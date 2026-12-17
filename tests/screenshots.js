@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.3.0 — capture the evidence set into
+// The Shadow Theatre v0.4.0 — capture the evidence set into
 // docs/screenshots/ for eye inspection and the README.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +18,16 @@ try {
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(shots, `stage${n}-1280x720.png`) });
   }
+
+  // Act III systems: rose gel in the lamp, draught telegraph
+  await goto('?level=9');
+  await page.evaluate(() => window.__shadowTheatre.act('gel:rose'));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shots, 'stage9-gel-1280x720.png') });
+  await goto('?level=11');
+  await page.evaluate(() => { window.__shadowTheatre.save().applause = 7; window.__shadowTheatre.act('gel:teal'); });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shots, 'stage11-systems-1280x720.png') });
 
   // motion sequence: anticipation (lamp low) -> lever -> shadows fallen
   await goto('?level=2');

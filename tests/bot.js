@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.3.0 — bot gates. The solver bot must clear
+// The Shadow Theatre v0.4.0 — bot gates. The solver bot must clear
 // every stage at par; random / same-direction / alternating-pair /
 // no-input bots must fail every stage (asserted, with metrics).
 import { STAGES, createState, applyAction, solve } from '../physics.js';
@@ -20,6 +20,7 @@ function rng(seed) {
 }
 
 const ACTIONS = ['N', 'E', 'S', 'W', 'lamp'];
+const GEL_ACTIONS = ['gel:rose', 'gel:teal', 'gel:none'];
 
 for (const stage of STAGES) {
   const sol = solve(stage);
@@ -34,7 +35,8 @@ for (const stage of STAGES) {
   // same-direction + alternating-pair spam
   const seqs = [['N'], ['E'], ['S'], ['W'], ['lamp'],
     ['N', 'S'], ['E', 'W'], ['N', 'E'], ['E', 'S'], ['S', 'W'], ['W', 'N'],
-    ['lamp', 'E'], ['lamp', 'N'], ['lamp', 'S'], ['lamp', 'W']];
+    ['lamp', 'E'], ['lamp', 'N'], ['lamp', 'S'], ['lamp', 'W'],
+    ['gel:rose'], ['gel:rose', 'gel:teal'], ['gel:rose', 'E'], ['gel:teal', 'lamp']];
   let spamWins = 0;
   for (const seq of seqs) {
     let st = createState(stage);
@@ -52,7 +54,8 @@ for (const stage of STAGES) {
     const rand = rng(1000 + trial * 7919 + stage.id * 104729);
     let st = createState(stage);
     for (let i = 0; i < 300 && st.status === 'playing'; i++) {
-      const r = applyAction(st, stage, ACTIONS[Math.floor(rand() * ACTIONS.length)]);
+      const acts = stage.gelsEnabled ? [...ACTIONS, ...GEL_ACTIONS] : ACTIONS;
+      const r = applyAction(st, stage, acts[Math.floor(rand() * acts.length)]);
       if (r.ok) st = r.state;
     }
     if (st.status === 'won') randomWins++;

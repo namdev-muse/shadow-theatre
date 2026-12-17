@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.3.0 — headless render check: menu, stage 1
+// The Shadow Theatre v0.4.0 — headless render check: menu, stage 1
 // keyboard playthrough to a win, denial, pause, accessibility
 // toggles, and a size sweep (screenshots saved for eye inspection).
 import fs from 'node:fs';
@@ -21,12 +21,12 @@ for (const size of sizes) {
   try {
     await goto('');
     check(`${tag} menu mode`, await page.evaluate(() => window.__shadowTheatre.mode()) === 'menu');
-    check(`${tag} version hook 0.3.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.3.0');
+    check(`${tag} version hook 0.4.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.4.0');
     check(`${tag} 12 stage cards`, await page.locator('.stage-card').count() === 12);
     check(`${tag} 3 act headings with completion counts`,
       await page.locator('.act-heading').count() === 3 &&
       /0\/4 scenes complete/.test(await page.locator('.act-count').first().textContent() || ''));
-    check(`${tag} 3 sealed system chips`, await page.locator('.sealed-chip').count() === 3);
+    check(`${tag} 3 bound system chips`, await page.locator('.bound-chip').count() === 3);
     check(`${tag} accessibility toggles present`,
       await page.locator('#opt-shake').count() === 1 && await page.locator('#opt-flash').count() === 1);
     const menuShot = await page.screenshot({ path: path.join(shots, `menu-${tag}.png`) });
@@ -88,6 +88,44 @@ for (const size of sizes) {
       }
       check('stage 12 HUD names Act III (the finale)',
         /Act III/.test(await page.locator('#hud-stage').textContent() || ''));
+      // Act III systems UI: gel buttons stage 9, draught row stage 10,
+      // applause purchases stage 11
+      await goto('?level=9');
+      await page.waitForTimeout(400);
+      check('stage 9 systems ticket + gel row visible',
+        await page.locator('#systems').isVisible() && await page.locator('#gel-row').isVisible());
+      await page.click('.gel-btn[data-gel="rose"]');
+      await page.waitForTimeout(300);
+      check('rose gel button tints the lamp (costs a step)',
+        await page.evaluate(() => { const st = window.__shadowTheatre.state(); return st.gel === 'rose' && st.steps === 1 && st.gelChangesLeft === 1; }));
+      await page.screenshot({ path: path.join(shots, 'stage9-gel-1280x720.png') });
+      await goto('?level=10');
+      await page.waitForTimeout(400);
+      const gustText = await page.locator('#gust-row').textContent();
+      check('stage 10 draught telegraphed in systems ticket',
+        await page.locator('#gust-row').isVisible() && /Draught blows west every 4 steps/.test(gustText || ''), gustText);
+      await goto('?level=11');
+      await page.waitForTimeout(400);
+      check('stage 11 gel + house rows visible',
+        await page.locator('#gel-row').isVisible() && await page.locator('#eco-row').isVisible());
+      const buyResult = await page.evaluate(() => {
+        const g = window.__shadowTheatre;
+        g.save().applause = 9;
+        const before = { budget: g.state().budget, notch: g.state().notch };
+        const r1 = g.buy('extra');
+        const r2 = g.buy('nudge', 1);
+        return { before, r1: r1.ok, r2: r2.ok, budget: g.state().budget,
+          notch: g.state().notch, applause: g.save().applause };
+      });
+      check('applause buys extra step (3) and lamp nudge (2)',
+        buyResult.r1 && buyResult.r2 && buyResult.budget === buyResult.before.budget + 1 &&
+        buyResult.notch === buyResult.before.notch + 1 && buyResult.applause === 4,
+        JSON.stringify(buyResult));
+      await page.screenshot({ path: path.join(shots, 'stage11-systems-1280x720.png') });
+      await goto('?level=1');
+      await page.waitForTimeout(300);
+      check('stage 1 systems ticket hidden (Act I clean)',
+        !(await page.locator('#systems').isVisible()));
     }
     check(`${tag} no console/page errors`, errors.length === 0, errors.join(' | '));
   } finally {
