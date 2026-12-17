@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.2.0 — a shadow-puppet theatre puzzle.
+// The Shadow Theatre v0.3.0 — a shadow-puppet theatre puzzle.
 // Vanilla Canvas 2D, no build step. Pure sim lives in physics.js;
 // this file is presentation, input, audio and save data only.
 import {
@@ -127,9 +127,32 @@ function updateHud() {
   els.hudPar.textContent = `Par ${stage.par} · best ${best ? best + ' steps' : '—'}`;
 }
 
+const ACT_SUBTITLES = {
+  'Act I': 'Step, push, and raise the lamp',
+  'Act II': 'The boat, the tower, and a second moon',
+  'Act III': 'The full company, clear of both moons',
+};
+
 function buildCards() {
   els.cards.innerHTML = '';
+  let currentAct = null;
+  let actRow = null;
   STAGES.forEach((stage, i) => {
+    if (stage.act !== currentAct) {
+      currentAct = stage.act;
+      const inAct = STAGES.filter((s) => s.act === currentAct);
+      const done = inAct.filter((s) => save.ranks[s.id]).length;
+      const heading = document.createElement('div');
+      heading.className = 'act-heading';
+      heading.innerHTML =
+        `<span class="act-name">✦ ${currentAct} ✦</span>` +
+        `<span class="act-sub">${ACT_SUBTITLES[currentAct] || ''}</span>` +
+        `<span class="act-count">${done}/${inAct.length} scenes complete</span>`;
+      els.cards.appendChild(heading);
+      actRow = document.createElement('div');
+      actRow.className = 'act-row';
+      els.cards.appendChild(actRow);
+    }
     const locked = !unlockAll && stage.id > save.unlocked;
     const btn = document.createElement('button');
     btn.className = 'stage-card';
@@ -144,7 +167,7 @@ function buildCards() {
         : `Par ${stage.par} · ${stage.budget} steps · ${stage.gold.length} suns · ${stage.moons.length} moon${stage.moons.length === 1 ? '' : 's'}` +
           (save.best[stage.id] ? `<br>Best: ${save.best[stage.id]} steps` : '')}</div>`;
     btn.addEventListener('click', () => { sfx.ui(); startStage(i); });
-    els.cards.appendChild(btn);
+    actRow.appendChild(btn);
   });
   els.applause.textContent = `Applause banked: ${save.applause}`;
   els.version.textContent = `v${VERSION}`;

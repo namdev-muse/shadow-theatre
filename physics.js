@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.2.0 — pure deterministic sim.
+// The Shadow Theatre v0.3.0 — pure deterministic sim.
 // No DOM, no canvas, no Math.random in the sim. A warm lamp at
 // stage-left throws every cutout's shadow onto the paper screen:
 // shadow cell = cutout cell + projection offset. The lamp height
@@ -23,7 +23,7 @@
 //  (c) draught gusts — on gust stages, every N paid steps a gust
 //      slides loose props one cell in a telegraphed direction.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const GRID_W = 9;
 export const GRID_H = 6;
@@ -61,12 +61,14 @@ export const NOTCH_MAX = 1;
 // M4); M1 marks are untinted. `par` is solver-certified in tests;
 // budget = par + 3.
 // Layouts were design-searched against the exact solver and
-// bot-gated (random 0/500 in tests, 0/2000 across extra seed bases
-// at design time; spam bots fail): sawtooth pars 7/11/9 (Act I),
-// 13/8/17 (Act II — boat enters stage 4, tower + second moon
-// stage 5, all three props + four suns stage 6). Stage 4's flat
-// at (3,3) is load-bearing: without it par drops 13 -> 12, so
-// push order around the flat is a real decision.
+// bot-gated (random 0/500 in tests, spam bots fail): twelve
+// stages in three acts of four, sawtooth pars 7/11/9/13 (Act I —
+// boat enters stage 4), 8/17/11/15 (Act II — tower + second moon
+// stage 5), 10/17/13/20 (Act III — rest, spike, rest, the whole
+// company at par 20). Stage 4's flat at (3,3) is load-bearing:
+// without it par drops 13 -> 12, so push order around the flat
+// is a real decision. Act III layouts were scramble-searched
+// from a solved arrangement and solver-certified exact.
 export const STAGES = [
   {
     id: 1, name: 'The Pine and the Sun', act: 'Act I',
@@ -99,7 +101,7 @@ export const STAGES = [
     par: 9, budget: 12,
   },
   {
-    id: 4, name: 'The Boat on the Paper Sea', act: 'Act II',
+    id: 4, name: 'The Boat on the Paper Sea', act: 'Act I',
     hint: 'The little boat joins the company. The painted flat amidships decides which cutout you slide first.',
     hero: { x: 4, y: 3 }, lamp: 'high',
     props: [{ kind: 'boat', x: 4, y: 2 }, { kind: 'tree', x: 2, y: 2 }],
@@ -127,6 +129,66 @@ export const STAGES = [
     gold: [{ x: 6, y: 2 }, { x: 3, y: 5 }, { x: 5, y: 1 }, { x: 2, y: 3 }],
     moons: [{ x: 2, y: 1 }, { x: 2, y: 4 }],
     par: 17, budget: 20,
+  },
+  {
+    id: 7, name: 'The Cottage Across the Water', act: 'Act II',
+    hint: 'One sun starts lit and the lamp starts high. Slide cottage and boat home, then lower the lamp to finish.',
+    hero: { x: 3, y: 1 }, lamp: 'high',
+    props: [{ kind: 'house', x: 1, y: 3 }, { kind: 'boat', x: 0, y: 2 }],
+    walls: [{ x: 6, y: 2 }, { x: 5, y: 4 }, { x: 6, y: 0 }, { x: 6, y: 5 }],
+    gold: [{ x: 4, y: 1 }, { x: 3, y: 4 }, { x: 2, y: 2 }],
+    moons: [{ x: 5, y: 1 }, { x: 7, y: 1 }],
+    par: 11, budget: 14,
+  },
+  {
+    id: 8, name: 'The Village at Nightfall', act: 'Act II',
+    hint: 'Pine, cottage and tower, four suns, two moons. The village crowds the left wing — walk it across in the right order.',
+    hero: { x: 2, y: 1 }, lamp: 'low',
+    props: [{ kind: 'tree', x: 1, y: 3 }, { kind: 'house', x: 2, y: 4 }, { kind: 'tower', x: 1, y: 2 }],
+    walls: [{ x: 4, y: 1 }, { x: 3, y: 0 }, { x: 5, y: 5 }, { x: 5, y: 0 }],
+    gold: [{ x: 7, y: 3 }, { x: 4, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 3 }],
+    moons: [{ x: 4, y: 2 }, { x: 8, y: 3 }],
+    par: 15, budget: 18,
+  },
+  {
+    id: 9, name: 'The Boat Beneath the Tower', act: 'Act III',
+    hint: 'Act III opens quietly: boat and tower, one moon. No lamp work needed — just honest pushing.',
+    hero: { x: 3, y: 4 }, lamp: 'low',
+    props: [{ kind: 'boat', x: 4, y: 4 }, { kind: 'tower', x: 4, y: 1 }],
+    walls: [{ x: 7, y: 4 }, { x: 7, y: 5 }, { x: 3, y: 2 }, { x: 1, y: 1 }],
+    gold: [{ x: 3, y: 1 }, { x: 3, y: 3 }, { x: 6, y: 0 }],
+    moons: [{ x: 8, y: 1 }],
+    par: 10, budget: 13,
+  },
+  {
+    id: 10, name: 'The Pine Above the Harbour', act: 'Act III',
+    hint: 'Pine, boat and tower under two moons. The painted flat upstage decides the order — and the lamp waits until the end.',
+    hero: { x: 4, y: 5 }, lamp: 'low',
+    props: [{ kind: 'tree', x: 6, y: 4 }, { kind: 'boat', x: 4, y: 0 }, { kind: 'tower', x: 1, y: 3 }],
+    walls: [{ x: 5, y: 1 }, { x: 7, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 5 }],
+    gold: [{ x: 5, y: 5 }, { x: 7, y: 5 }, { x: 6, y: 1 }, { x: 3, y: 4 }],
+    moons: [{ x: 7, y: 2 }, { x: 7, y: 3 }],
+    par: 17, budget: 20,
+  },
+  {
+    id: 11, name: "The Keeper's Rest", act: 'Act III',
+    hint: 'A breather before the finale — but one shadow starts on a moon, and the lit sun is not where it ends.',
+    hero: { x: 5, y: 3 }, lamp: 'low',
+    props: [{ kind: 'tower', x: 1, y: 4 }, { kind: 'boat', x: 0, y: 1 }, { kind: 'house', x: 5, y: 1 }],
+    walls: [{ x: 0, y: 5 }, { x: 1, y: 3 }, { x: 8, y: 4 }, { x: 2, y: 3 }],
+    gold: [{ x: 7, y: 5 }, { x: 6, y: 5 }, { x: 2, y: 2 }, { x: 7, y: 2 }],
+    moons: [{ x: 7, y: 0 }, { x: 7, y: 1 }],
+    par: 13, budget: 16,
+  },
+  {
+    id: 12, name: 'The Whole Company', act: 'Act III',
+    hint: 'The finale: pine, boat and tower, four suns, two moons, lamp high. Every cutout earns its place — then lower the lamp.',
+    hero: { x: 4, y: 2 }, lamp: 'high',
+    props: [{ kind: 'tree', x: 3, y: 3 }, { kind: 'boat', x: 6, y: 1 }, { kind: 'tower', x: 2, y: 5 }],
+    walls: [{ x: 1, y: 1 }, { x: 6, y: 5 }, { x: 7, y: 1 }, { x: 6, y: 4 }],
+    gold: [{ x: 5, y: 0 }, { x: 5, y: 1 }, { x: 6, y: 0 }, { x: 4, y: 4 }],
+    moons: [{ x: 8, y: 0 }, { x: 7, y: 2 }],
+    par: 20, budget: 23,
   },
 ];
 
