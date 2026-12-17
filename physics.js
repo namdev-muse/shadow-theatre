@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.3.0 — pure deterministic sim.
+// The Shadow Theatre v0.4.0 — pure deterministic sim.
 // No DOM, no canvas, no Math.random in the sim. A warm lamp at
 // stage-left throws every cutout's shadow onto the paper screen:
 // shadow cell = cutout cell + projection offset. The lamp height
@@ -12,18 +12,19 @@
 // boat, tower) are the separation mechanic: hero + props cast
 // combined silhouettes, and a prop only moves when pushed.
 //
-// Depth systems are defined + unit-tested here at M1 and sealed in
-// the UI as "?" chips; they bind at M4:
-//  (a) coloured gels — a gel tints every shadow; tinted gold marks
-//      only count under a shadow of matching tint. Changing gel
-//      costs a step and gel changes are limited per stage.
+// Depth systems bind at M4 (Act III):
+//  (a) coloured gels — a gel tints every shadow; a tinted sun
+//      lights only under a shadow of matching tint, and once lit
+//      the dyed paper HOLDS the colour (latched), so rose and teal
+//      suns are sequenced, not simultaneous. Changing gel costs a
+//      step and gel changes are limited per stage.
 //  (b) applause economy — spare steps on a win bank as applause;
 //      applause buys a lamp-nudge (rail notch shifts every shadow
 //      one cell sideways) or an extra step.
 //  (c) draught gusts — on gust stages, every N paid steps a gust
 //      slides loose props one cell in a telegraphed direction.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const GRID_W = 9;
 export const GRID_H = 6;
@@ -151,44 +152,49 @@ export const STAGES = [
     par: 15, budget: 18,
   },
   {
-    id: 9, name: 'The Boat Beneath the Tower', act: 'Act III',
-    hint: 'Act III opens quietly: boat and tower, one moon. No lamp work needed — just honest pushing.',
+    id: 9, name: 'The Rose Gel', act: 'Act III',
+    hint: 'Act III opens the lamp box: the rose sun only drinks a rose shadow (G, or the gel buttons) — and once lit, the dyed paper holds the colour.',
     hero: { x: 3, y: 4 }, lamp: 'low',
     props: [{ kind: 'boat', x: 4, y: 4 }, { kind: 'tower', x: 4, y: 1 }],
     walls: [{ x: 7, y: 4 }, { x: 7, y: 5 }, { x: 3, y: 2 }, { x: 1, y: 1 }],
-    gold: [{ x: 3, y: 1 }, { x: 3, y: 3 }, { x: 6, y: 0 }],
+    gold: [{ x: 3, y: 1 }, { x: 3, y: 3 }, { x: 6, y: 0, tint: 'rose' }],
     moons: [{ x: 8, y: 1 }],
-    par: 10, budget: 13,
+    gelsEnabled: true, gelChanges: 2,
+    par: 11, budget: 14,
   },
   {
-    id: 10, name: 'The Pine Above the Harbour', act: 'Act III',
-    hint: 'Pine, boat and tower under two moons. The painted flat upstage decides the order — and the lamp waits until the end.',
-    hero: { x: 4, y: 5 }, lamp: 'low',
-    props: [{ kind: 'tree', x: 6, y: 4 }, { kind: 'boat', x: 4, y: 0 }, { kind: 'tower', x: 1, y: 3 }],
-    walls: [{ x: 5, y: 1 }, { x: 7, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 5 }],
-    gold: [{ x: 5, y: 5 }, { x: 7, y: 5 }, { x: 6, y: 1 }, { x: 3, y: 4 }],
-    moons: [{ x: 7, y: 2 }, { x: 7, y: 3 }],
-    par: 17, budget: 20,
+    id: 10, name: 'The Draught from the Wings', act: 'Act III',
+    hint: 'A draught blows west every 4 steps and slides every loose prop with it — watch the streaks, count the steps, and let the wind do some pushing.',
+    hero: { x: 4, y: 2 }, lamp: 'low',
+    props: [{ kind: 'tree', x: 6, y: 2 }, { kind: 'boat', x: 4, y: 1 }, { kind: 'tower', x: 3, y: 1 }],
+    walls: [{ x: 7, y: 4 }, { x: 5, y: 3 }, { x: 1, y: 4 }, { x: 6, y: 4 }],
+    gold: [{ x: 5, y: 1 }, { x: 8, y: 0 }, { x: 4, y: 1 }, { x: 6, y: 0 }],
+    moons: [{ x: 0, y: 4 }, { x: 4, y: 0 }],
+    gust: { every: 4, dir: 'W' },
+    par: 15, budget: 18,
   },
   {
-    id: 11, name: "The Keeper's Rest", act: 'Act III',
-    hint: 'A breather before the finale — but one shadow starts on a moon, and the lit sun is not where it ends.',
+    id: 11, name: "The Keeper's Requests", act: 'Act III',
+    hint: 'Rose and teal suns, sequenced — and the house takes requests: banked applause buys a lamp-rail nudge ([ ]) or an extra step (X).',
     hero: { x: 5, y: 3 }, lamp: 'low',
     props: [{ kind: 'tower', x: 1, y: 4 }, { kind: 'boat', x: 0, y: 1 }, { kind: 'house', x: 5, y: 1 }],
     walls: [{ x: 0, y: 5 }, { x: 1, y: 3 }, { x: 8, y: 4 }, { x: 2, y: 3 }],
-    gold: [{ x: 7, y: 5 }, { x: 6, y: 5 }, { x: 2, y: 2 }, { x: 7, y: 2 }],
+    gold: [{ x: 7, y: 5 }, { x: 6, y: 5 }, { x: 2, y: 2, tint: 'rose' }, { x: 7, y: 2, tint: 'teal' }],
     moons: [{ x: 7, y: 0 }, { x: 7, y: 1 }],
+    gelsEnabled: true, gelChanges: 3, economyEnabled: true,
     par: 13, budget: 16,
   },
   {
     id: 12, name: 'The Whole Company', act: 'Act III',
-    hint: 'The finale: pine, boat and tower, four suns, two moons, lamp high. Every cutout earns its place — then lower the lamp.',
+    hint: 'The finale: rose gel, a southward draught every 7 steps, and the house taking requests. Every system at once — every cutout earns its place.',
     hero: { x: 4, y: 2 }, lamp: 'high',
     props: [{ kind: 'tree', x: 3, y: 3 }, { kind: 'boat', x: 6, y: 1 }, { kind: 'tower', x: 2, y: 5 }],
     walls: [{ x: 1, y: 1 }, { x: 6, y: 5 }, { x: 7, y: 1 }, { x: 6, y: 4 }],
-    gold: [{ x: 5, y: 0 }, { x: 5, y: 1 }, { x: 6, y: 0 }, { x: 4, y: 4 }],
+    gold: [{ x: 5, y: 0 }, { x: 5, y: 1 }, { x: 6, y: 0 }, { x: 4, y: 4, tint: 'rose' }],
     moons: [{ x: 8, y: 0 }, { x: 7, y: 2 }],
-    par: 20, budget: 23,
+    gelsEnabled: true, gelChanges: 2, economyEnabled: true,
+    gust: { every: 7, dir: 'S' },
+    par: 19, budget: 22,
   },
 ];
 
@@ -205,8 +211,9 @@ export function createState(stage) {
     hero: { ...stage.hero },
     props: stage.props.map((p) => ({ ...p })),
     lamp: stage.lamp || 'low',
-    gel: 'none',
+    gel: stage.gel || 'none',
     gelChangesLeft: stage.gelChanges ?? 0,
+    lit: [], // indices of tinted suns latched by matching gel
     notch: 0,
     steps: 0,
     budget: stage.budget,
@@ -219,6 +226,7 @@ function cloneState(s) {
     ...s,
     hero: { ...s.hero },
     props: s.props.map((p) => ({ ...p })),
+    lit: [...(s.lit || [])],
   };
 }
 
@@ -242,7 +250,8 @@ export function shadows(state) {
 // Which marks are covered right now, and whether the scene is won.
 export function evaluate(state, stage) {
   const sh = shadows(state);
-  const coveredGold = stage.gold.map((g) =>
+  const coveredGold = stage.gold.map((g, i) =>
+    (g.tint && (state.lit || []).includes(i)) ||
     sh.some((s) => s.x === g.x && s.y === g.y && (!g.tint || s.tint === g.tint)));
   const coveredMoons = stage.moons.map((m) =>
     sh.some((s) => s.x === m.x && s.y === m.y));
@@ -259,6 +268,18 @@ export function evaluate(state, stage) {
 
 function wallSet(stage) {
   return new Set(stage.walls.map((w) => key(w.x, w.y)));
+}
+
+// Latch any tinted sun currently under a matching-tint shadow.
+function latchTinted(state, stage, events) {
+  const sh = shadows(state);
+  stage.gold.forEach((g, i) => {
+    if (g.tint && !state.lit.includes(i) &&
+        sh.some((s) => s.x === g.x && s.y === g.y && s.tint === g.tint)) {
+      state.lit.push(i);
+      if (events) events.push({ type: 'gel-lit', index: i, tint: g.tint });
+    }
+  });
 }
 
 function finishStep(state, stage, events) {
@@ -283,6 +304,7 @@ function finishStep(state, stage, events) {
     }
     if (moved.length) events.push({ type: 'gust', dir: stage.gust.dir, moved });
   }
+  latchTinted(state, stage, events);
   const ev = evaluate(state, stage);
   if (ev.won) {
     state.status = 'won';
@@ -381,6 +403,7 @@ export function buyNudge(state, stage, applause, dir) {
   const next = cloneState(state);
   next.notch += dir;
   const events = [{ type: 'nudge', notch: next.notch }];
+  latchTinted(next, stage, events);
   const ev = evaluate(next, stage);
   if (ev.won) {
     next.status = 'won';
@@ -408,7 +431,7 @@ export function solve(stage, maxDepth = 40) {
   const actions = ['N', 'E', 'S', 'W', 'lamp'];
   if (stage.gelsEnabled) actions.push('gel:rose', 'gel:teal', 'gel:none');
   const stateKey = (s) => [
-    s.hero.x, s.hero.y, s.lamp, s.gel, s.gelChangesLeft, s.notch,
+    s.hero.x, s.hero.y, s.lamp, s.gel, s.gelChangesLeft, s.notch, (s.lit||[]).slice().sort().join('.'),
     stage.gust ? s.steps % stage.gust.every : 0,
     ...s.props.map((p) => p.kind + '@' + p.x + ',' + p.y).sort(),
   ].join('|');

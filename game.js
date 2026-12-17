@@ -1,9 +1,10 @@
-// The Shadow Theatre v0.3.0 — a shadow-puppet theatre puzzle.
+// The Shadow Theatre v0.4.0 — a shadow-puppet theatre puzzle.
 // Vanilla Canvas 2D, no build step. Pure sim lives in physics.js;
 // this file is presentation, input, audio and save data only.
 import {
   VERSION, STAGES, GRID_W, GRID_H, createState, applyAction, evaluate,
   shadows, rankFor, scoreFor, bankApplause, PROP_NAMES,
+  buyNudge, buyExtraStep, GEL_NAMES, NUDGE_COST, EXTRA_STEP_COST,
 } from './physics.js';
 
 const canvas = document.getElementById('stage');
@@ -99,6 +100,9 @@ const els = {
   hudLamp: $('hud-lamp'), hudPar: $('hud-par'), hudMessage: $('hud-message'),
   cards: $('stage-cards'), applause: $('menu-applause'), version: $('menu-version'),
   curtainTitle: $('curtain-title'), curtainText: $('curtain-text'), btnNext: $('btn-next'),
+  systems: $('systems'), systemsTitle: $('systems-title'),
+  gelRow: $('gel-row'), gelLeft: $('gel-left'),
+  ecoRow: $('eco-row'), ecoNote: $('eco-note'), gustRow: $('gust-row'),
 };
 
 function layout() {
@@ -125,12 +129,46 @@ function updateHud() {
     ? 'Lamp: low · shadows climb ↗' : 'Lamp: high · shadows fall ↘';
   const best = save.best[stage.id];
   els.hudPar.textContent = `Par ${stage.par} · best ${best ? best + ' steps' : '—'}`;
+  updateSystems(stage);
+}
+
+const DIR_WORD = { N: 'north', E: 'east', S: 'south', W: 'west' };
+function updateSystems(stage) {
+  const any = stage.gelsEnabled || stage.economyEnabled || stage.gust;
+  els.systems.classList.toggle('hidden', !any || mode === 'menu');
+  if (!any) return;
+  els.systemsTitle.textContent =
+    stage.id >= 12 ? 'Gels, applause & the draught' :
+    stage.gust ? 'The draught from the wings' :
+    stage.economyEnabled ? 'The house takes requests' : 'The lamp box';
+  els.gelRow.style.display = stage.gelsEnabled ? '' : 'none';
+  if (stage.gelsEnabled) {
+    document.querySelectorAll('.gel-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.gel === state.gel);
+      b.disabled = state.status !== 'playing' || b.dataset.gel === state.gel || state.gelChangesLeft <= 0;
+    });
+    els.gelLeft.textContent = `${state.gelChangesLeft} change${state.gelChangesLeft === 1 ? '' : 's'} left`;
+  }
+  els.ecoRow.style.display = stage.economyEnabled ? '' : 'none';
+  if (stage.economyEnabled) {
+    $('btn-nudge-l').disabled = state.status !== 'playing' || save.applause < NUDGE_COST || state.notch <= -1;
+    $('btn-nudge-r').disabled = state.status !== 'playing' || save.applause < NUDGE_COST || state.notch >= 1;
+    $('btn-extra').disabled = state.status !== 'playing' || save.applause < EXTRA_STEP_COST;
+    els.ecoNote.textContent = `✦ ${save.applause} applause`;
+  }
+  els.gustRow.style.display = stage.gust ? '' : 'none';
+  if (stage.gust) {
+    const nextIn = stage.gust.every - (state.steps % stage.gust.every);
+    els.gustRow.textContent =
+      `≋ Draught blows ${DIR_WORD[stage.gust.dir]} every ${stage.gust.every} steps — next in ${nextIn}. Loose props slide.`;
+    els.gustRow.style.color = nextIn === 1 ? '#8c1d18' : '#4d5a66';
+  }
 }
 
 const ACT_SUBTITLES = {
   'Act I': 'Step, push, and raise the lamp',
   'Act II': 'The boat, the tower, and a second moon',
-  'Act III': 'The full company, clear of both moons',
+  'Act III': 'Coloured gels, applause, and draughts from the wings',
 };
 
 function buildCards() {
@@ -165,6 +203,8 @@ function buildCards() {
       `<div class="card-meta">${locked
         ? 'The curtain stays closed until the scene before it is complete.'
         : `Par ${stage.par} · ${stage.budget} steps · ${stage.gold.length} suns · ${stage.moons.length} moon${stage.moons.length === 1 ? '' : 's'}` +
+          (stage.gelsEnabled ? ' · ● gels' : '') + (stage.gust ? ' · ≋ draught' : '') +
+          (stage.economyEnabled ? ' · ✦ applause' : '') +
           (save.best[stage.id] ? `<br>Best: ${save.best[stage.id]} steps` : '')}</div>`;
     btn.addEventListener('click', () => { sfx.ui(); startStage(i); });
     actRow.appendChild(btn);
@@ -178,6 +218,8 @@ function showOnly(which) {
   els.hud.classList.toggle('hidden', which === 'menu');
   els.curtain.classList.toggle('hidden', which !== 'curtain');
   els.paused.classList.toggle('hidden', which !== 'paused');
+  if (which === 'menu') els.systems.classList.add('hidden');
+  else if (state) updateSystems(STAGES[stageIdx]);
 }
 
 function startStage(i) {
@@ -227,12 +269,28 @@ function act(action) {
   shadowPulse = 1;
   const ev = evaluate(state, stage);
   const pushed = r.events.find((e) => e.type === 'push');
-  if (action === 'lamp') { sfx.lamp(); setMessage(state.lamp === 'low' ? 'The lamp sinks low — every shadow climbs.' : 'The lamp rises high — every shadow falls.'); }
+  const gustEv = r.events.find((e) => e.type === 'gust');
+  const gelLit = r.events.find((e) => e.type === 'gel-lit');
+  if (typeof action === 'string' && action.startsWith('gel:')) {
+    sfx.lamp();
+    setMessage(state.gel === 'none' ? 'Clear glass back in the lamp — shadows go ink-black again.'
+      : `${GEL_NAMES[state.gel][0].toUpperCase() + GEL_NAMES[state.gel].slice(1)} slides into the lamp — every shadow turns ${state.gel}.`);
+  }
+  else if (action === 'lamp') { sfx.lamp(); setMessage(state.lamp === 'low' ? 'The lamp sinks low — every shadow climbs.' : 'The lamp rises high — every shadow falls.'); }
   else if (pushed) { sfx.push(); setMessage(`You slide ${PROP_NAMES[pushed.kind]} ${pushed.dir === 'N' ? 'north' : pushed.dir === 'S' ? 'south' : pushed.dir === 'E' ? 'east' : 'west'}.`); }
   else { sfx.step(); setMessage(''); }
   if (ev.goldLit > lastGoldLit && state.status === 'playing') {
     sfx.sunLit();
     setMessage(ev.goldLit === ev.goldTotal ? 'Every sun is lit — but the moon…' : 'A shadow finds its sun. ☀');
+  }
+  if (gelLit && state.status === 'playing') {
+    sfx.sunLit();
+    setMessage(`The ${gelLit.tint} sun drinks the colour — it stays lit now, whatever the lamp wears.`);
+  }
+  if (gustEv && state.status === 'playing') {
+    noiseBurst(0.35, 0.1, 0, 700);
+    setMessage(`≋ A draught from the wings slides ${gustEv.moved.map((k) => PROP_NAMES[k]).join(' and ')} ${DIR_WORD[gustEv.dir]}!`, true);
+    if (!save.reduceShake) trauma = Math.min(1, trauma + 0.22);
   }
   if (ev.moonCovered && state.status === 'playing') {
     setMessage('Careful — a shadow covers the silver moon. The scene cannot end like this.', true);
@@ -279,6 +337,58 @@ function act(action) {
   return r;
 }
 
+// Applause purchases (Act III): act on the live state, cost
+// applause from the bank, never a step.
+function buy(kind, dir = 0) {
+  if (mode !== 'playing' || !state) return { ok: false };
+  const stage = STAGES[stageIdx];
+  const r = kind === 'nudge' ? buyNudge(state, stage, save.applause, dir)
+    : buyExtraStep(state, stage, save.applause);
+  if (!r.ok) { setMessage(r.denial, true); sfx.denial(); return r; }
+  state = r.state;
+  save.applause = r.applause;
+  persist();
+  shadowPulse = 1;
+  lastGoldLit = evaluate(state, stage).goldLit;
+  if (kind === 'nudge') {
+    sfx.lamp();
+    setMessage(`The house applauds — the lamp rail nudges ${dir < 0 ? 'left' : 'right'}, and every shadow slides with it.`);
+  } else {
+    sfx.sunLit();
+    setMessage('The house applauds — one more step before the curtain.');
+  }
+  updateHud();
+  if (state.status === 'won') {
+    // a nudge can complete the scene: bank + curtain, as in act()
+    const spare = bankApplause(state);
+    const rank = rankFor(state.steps, stage.par);
+    const score = scoreFor(stage, state);
+    if (!save.best[stage.id] || state.steps < save.best[stage.id]) save.best[stage.id] = state.steps;
+    const rankOrder = { S: 3, A: 2, B: 1 };
+    if (!save.ranks[stage.id] || rankOrder[rank] > rankOrder[save.ranks[stage.id]]) save.ranks[stage.id] = rank;
+    save.unlocked = Math.max(save.unlocked, Math.min(STAGES.length, stage.id + 1));
+    save.applause += spare;
+    persist();
+    sfx.win();
+    setMessage('Every sun lit, the moon clear — the house applauds!');
+    curtainTimer = setTimeout(() => {
+      mode = 'curtain';
+      els.curtainTitle.textContent = `☀ ${stage.name} — complete`;
+      els.curtainText.textContent =
+        `Rank ${rank} · ${state.steps} steps (par ${stage.par}) · score ${score}` +
+        (spare ? ` · ${spare} spare step${spare === 1 ? '' : 's'} banked as applause.` : '.');
+      els.btnNext.style.display = stageIdx + 1 < STAGES.length ? '' : 'none';
+      showOnly('curtain');
+    }, save.reduceFlash ? 250 : 850);
+  }
+  return r;
+}
+function cycleGel() {
+  if (!state) return;
+  const order = ['none', 'rose', 'teal'];
+  act('gel:' + order[(order.indexOf(state.gel) + 1) % order.length]);
+}
+
 // ---------- input ----------
 const KEYMAP = {
   ArrowUp: 'N', KeyW: 'N', ArrowDown: 'S', KeyS: 'S',
@@ -291,11 +401,21 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyP' && mode === 'playing') { mode = 'paused'; showOnly('paused'); }
   else if (e.code === 'KeyP' && mode === 'paused') { mode = 'playing'; showOnly('playing'); }
   else if (e.code === 'KeyM') toggleMute();
+  else if (e.code === 'KeyG') cycleGel();
+  else if (e.code === 'BracketLeft') buy('nudge', -1);
+  else if (e.code === 'BracketRight') buy('nudge', 1);
+  else if (e.code === 'KeyX') buy('extra');
   else if (e.code === 'Escape' && mode !== 'menu') toMenu();
 });
 document.querySelectorAll('#pads .pad').forEach((btn) => {
   btn.addEventListener('click', () => act(btn.dataset.act));
 });
+document.querySelectorAll('.gel-btn').forEach((btn) => {
+  btn.addEventListener('click', () => act('gel:' + btn.dataset.gel));
+});
+$('btn-nudge-l').addEventListener('click', () => buy('nudge', -1));
+$('btn-nudge-r').addEventListener('click', () => buy('nudge', 1));
+$('btn-extra').addEventListener('click', () => buy('extra'));
 function toggleMute() {
   save.muted = !save.muted; persist();
   $('btn-mute').textContent = save.muted ? '✕ Muted' : '♪ Sound';
@@ -521,8 +641,9 @@ function drawLamp(t, L, screen) {
   const ly = L.gy + L.gh * lampDisp;
   // beam cone toward the screen (diegetic offset direction)
   const beamGrad = ctx.createLinearGradient(lx, ly, screen.sx + screen.sw, ly);
-  beamGrad.addColorStop(0, 'rgba(255,205,110,.34)');
-  beamGrad.addColorStop(1, 'rgba(255,205,110,.03)');
+  const beamRgb = state && state.gel === 'rose' ? '255,120,160' : state && state.gel === 'teal' ? '90,210,210' : '255,205,110';
+  beamGrad.addColorStop(0, `rgba(${beamRgb},.34)`);
+  beamGrad.addColorStop(1, `rgba(${beamRgb},.03)`);
   ctx.fillStyle = beamGrad;
   ctx.beginPath();
   ctx.moveTo(lx + 14, ly);
@@ -565,7 +686,8 @@ function drawMarks(t, L, stage, ev) {
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(c.x, c.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.strokeStyle = lit ? '#b57f0e' : 'rgba(150,105,15,.85)';
+    const tintCol = g.tint === 'rose' ? '#b23a5b' : g.tint === 'teal' ? '#1f7a7e' : null;
+    ctx.strokeStyle = tintCol || (lit ? '#b57f0e' : 'rgba(150,105,15,.85)');
     ctx.lineWidth = 3;
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4 + t * 0.00012;
@@ -574,15 +696,25 @@ function drawMarks(t, L, stage, ev) {
       ctx.lineTo(c.x + Math.cos(a) * r * 1.42, c.y + Math.sin(a) * r * 1.42);
       ctx.stroke();
     }
-    ctx.fillStyle = lit ? '#f2b63c' : 'rgba(242,182,60,.32)';
+    ctx.fillStyle = lit
+      ? (g.tint === 'rose' ? '#e56b8c' : g.tint === 'teal' ? '#3fa8ad' : '#f2b63c')
+      : (g.tint === 'rose' ? 'rgba(229,107,140,.35)' : g.tint === 'teal' ? 'rgba(63,168,173,.35)' : 'rgba(242,182,60,.32)');
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#96690f'; ctx.lineWidth = 2.4;
+    ctx.strokeStyle = tintCol || '#96690f'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = lit ? '#7d5608' : 'rgba(125,86,8,.6)';
     ctx.beginPath(); ctx.arc(c.x - r * 0.32, c.y - r * 0.12, r * 0.09, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(c.x + r * 0.32, c.y - r * 0.12, r * 0.09, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(c.x, c.y + r * 0.08, r * 0.42, 0.25, Math.PI - 0.25); ctx.stroke();
+    if (g.tint && state && (state.lit || []).includes(i)) {
+      ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(c.x - r * 0.38, c.y + r * 0.05);
+      ctx.lineTo(c.x - r * 0.1, c.y + r * 0.36);
+      ctx.lineTo(c.x + r * 0.42, c.y - r * 0.34);
+      ctx.stroke();
+    }
   });
   stage.moons.forEach((m, i) => {
     const c = cellCenter(L, m.x, m.y);
@@ -640,6 +772,38 @@ function drawCutout(kind, disp, L, isHero) {
     { scarf: isHero, cutouts: '#f3dfae' });
 }
 
+function drawGustTelegraph(t, L, screen, stage) {
+  // wind streaks from the wing the draught blows from, brighter
+  // and faster as the gust step approaches
+  const nextIn = stage.gust.every - (state.steps % stage.gust.every);
+  const urgency = 1 - (nextIn - 1) / stage.gust.every; // 0..1
+  const d = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }[stage.gust.dir];
+  ctx.save();
+  ctx.strokeStyle = `rgba(190,215,230,${0.4 + 0.55 * urgency})`;
+  ctx.lineWidth = 2.6;
+  for (let i = 0; i < 7; i++) {
+    const lane = (i + 0.5) / 7;
+    const speed = 0.00012 + urgency * 0.00035;
+    const phase = (t * speed + i * 0.37) % 1;
+    let x, y;
+    if (d[0] !== 0) { x = screen.sx + screen.sw * (d[0] > 0 ? phase : 1 - phase); y = screen.sy + screen.sh * lane; }
+    else { x = screen.sx + screen.sw * lane; y = screen.sy + screen.sh * (d[1] > 0 ? phase : 1 - phase); }
+    const len = 26 + urgency * 30;
+    ctx.beginPath();
+    ctx.moveTo(x - d[0] * len, y - d[1] * len);
+    ctx.quadraticCurveTo(x - d[0] * len * 0.4, y - d[1] * len * 0.4 + Math.sin(t * 0.006 + i) * 5, x, y);
+    ctx.stroke();
+    // arrowhead
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - d[0] * 9 - d[1] * 6, y - d[1] * 9 - d[0] * 6);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - d[0] * 9 + d[1] * 6, y - d[1] * 9 + d[0] * 6);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawScene(t, dt) {
   const L = layout();
   ctx.save();
@@ -688,9 +852,10 @@ function drawScene(t, dt) {
     const shadowOf = (kind, disp) => {
       const c = cellCenter(L, disp.x + off.x, disp.y + off.y);
       const size = L.cell * 1.42 * (1 + shadowPulse * 0.07);
-      silhouette(kind, c.x - 3, c.y + 2, size, 'rgba(40,24,14,.13)');
-      silhouette(kind, c.x + 3, c.y - 2, size, 'rgba(40,24,14,.13)');
-      silhouette(kind, c.x, c.y, size, 'rgba(32,20,12,.44)');
+      const tintRgb = state.gel === 'rose' ? '150,30,60' : state.gel === 'teal' ? '15,95,100' : '32,20,12';
+      silhouette(kind, c.x - 3, c.y + 2, size, `rgba(${tintRgb},.13)`);
+      silhouette(kind, c.x + 3, c.y - 2, size, `rgba(${tintRgb},.13)`);
+      silhouette(kind, c.x, c.y, size, `rgba(${tintRgb},.5)`);
     };
     state.props.forEach((p, i) => shadowOf(p.kind, propDisp[i]));
     shadowOf('hero', heroDisp);
@@ -707,6 +872,7 @@ function drawScene(t, dt) {
     state.props.forEach((p, i) => drawCutout(p.kind, propDisp[i], L, false));
     drawCutout('hero', heroDisp, L, true);
     drawLamp(t, L, screen);
+    if (stage.gust) drawGustTelegraph(t, L, screen, stage);
   }
 
   // particles
@@ -754,6 +920,9 @@ window.__shadowTheatre = {
   shadows: () => (state ? shadows(state) : []),
   startStage: (n) => startStage(n - 1),
   act,
+  buy,
+  cycleGel,
+  save: () => save,
   toMenu,
   stages: STAGES,
 };

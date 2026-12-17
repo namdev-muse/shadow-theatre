@@ -28,6 +28,24 @@
       <div id="hud-message" class="hud-message" role="status"></div>
     </div>
   </div>
+  <div id="systems" class="ticket systems-ticket hidden" aria-label="Stage systems">
+    <div class="systems-title" id="systems-title">The lamp box</div>
+    <div id="gel-row" class="sys-row">
+      <span class="sys-label">Gel</span>
+      <button class="gel-btn" data-gel="none" title="Clear glass (G cycles)">○ clear</button>
+      <button class="gel-btn gel-rose" data-gel="rose" title="Rose gel">● rose</button>
+      <button class="gel-btn gel-teal" data-gel="teal" title="Teal gel">● teal</button>
+      <span id="gel-left" class="sys-note"></span>
+    </div>
+    <div id="eco-row" class="sys-row">
+      <span class="sys-label">House</span>
+      <button id="btn-nudge-l" class="sys-btn" title="Nudge lamp rail left — 2 applause ( [ )">◀ nudge ·2</button>
+      <button id="btn-nudge-r" class="sys-btn" title="Nudge lamp rail right — 2 applause ( ] )">nudge ▶ ·2</button>
+      <button id="btn-extra" class="sys-btn" title="Buy an extra step — 3 applause (X)">+1 step ·3</button>
+      <span id="eco-note" class="sys-note"></span>
+    </div>
+    <div id="gust-row" class="sys-row gust-row"></div>
+  </div>
   <div class="hud-buttons">
     <button id="btn-restage" class="brass-btn" title="Restage (R)">↺ Restage</button>
     <button id="btn-pause" class="brass-btn" title="Pause (P)">❚❚ Pause</button>
@@ -52,13 +70,16 @@
       the lamp — and land every shadow on its golden sun, clear of the silver moon.</p>
     <div id="stage-cards"></div>
     <div class="sealed-row" aria-label="Coming in later acts">
-      <span class="sealed-chip" title="Sealed until a later act">? Coloured gels</span>
-      <span class="sealed-chip" title="Sealed until a later act">? Applause &amp; the lamp rail</span>
-      <span class="sealed-chip" title="Sealed until a later act">? Draughts from the wings</span>
+      <span class="sealed-chip bound-chip" title="Bound in Act III">● Coloured gels — Act III</span>
+      <span class="sealed-chip bound-chip" title="Bound in Act III">✦ Applause &amp; the lamp rail — Act III</span>
+      <span class="sealed-chip bound-chip" title="Bound in Act III">≋ Draughts from the wings — Act III</span>
     </div>
     <div class="menu-how">
       <span><b>←↑↓→ / WASD</b> step &amp; push</span>
       <span><b>L</b> lamp height</span>
+      <span><b>G</b> gel</span>
+      <span><b>[ ]</b> nudge</span>
+      <span><b>X</b> extra step</span>
       <span><b>R</b> restage</span>
       <span><b>P</b> pause</span>
       <span><b>M</b> mute</span>
