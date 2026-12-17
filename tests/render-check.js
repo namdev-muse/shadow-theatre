@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.4.0 — headless render check: menu, stage 1
+// The Shadow Theatre v0.5.0 — headless render check: menu, stage 1
 // keyboard playthrough to a win, denial, pause, accessibility
 // toggles, and a size sweep (screenshots saved for eye inspection).
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ for (const size of sizes) {
   try {
     await goto('');
     check(`${tag} menu mode`, await page.evaluate(() => window.__shadowTheatre.mode()) === 'menu');
-    check(`${tag} version hook 0.4.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.4.0');
+    check(`${tag} version hook 0.5.0`, await page.evaluate(() => window.__shadowTheatre.version) === '0.5.0');
     check(`${tag} 12 stage cards`, await page.locator('.stage-card').count() === 12);
     check(`${tag} 3 act headings with completion counts`,
       await page.locator('.act-heading').count() === 3 &&
@@ -126,6 +126,28 @@ for (const size of sizes) {
       await page.waitForTimeout(300);
       check('stage 1 systems ticket hidden (Act I clean)',
         !(await page.locator('#systems').isVisible()));
+      // M5: no ticket or pad covers a board cell (stage 12 = full UI)
+      await goto('?level=12');
+      await page.waitForTimeout(400);
+      const overlaps = await page.evaluate(() => {
+        const L = window.__shadowTheatre.layout();
+        const board = { x: L.gx, y: L.gy, r: L.gx + L.gw, b: L.gy + L.gh };
+        const hit = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el || el.classList.contains('hidden')) return false;
+          const r = el.getBoundingClientRect();
+          return r.left < board.r && r.right > board.x && r.top < board.b && r.bottom > board.y;
+        };
+        return { hud: hit('.hud-ticket'), systems: hit('#systems'), pads: hit('#pads'), buttons: hit('.hud-buttons') };
+      });
+      check('M5 no HUD/systems/pads overlap the board (stage 12)',
+        !overlaps.hud && !overlaps.systems && !overlaps.pads && !overlaps.buttons,
+        JSON.stringify(overlaps));
+      await goto('');
+      await page.waitForTimeout(400);
+      check('M5 foyer marquee over live scene',
+        await page.locator('.menu-marquee h1').isVisible() &&
+        /Shadow Theatre/.test(await page.locator('.menu-marquee h1').textContent() || ''));
     }
     check(`${tag} no console/page errors`, errors.length === 0, errors.join(' | '));
   } finally {

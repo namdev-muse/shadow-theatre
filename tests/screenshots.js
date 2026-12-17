@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.4.0 — capture the evidence set into
+// The Shadow Theatre v0.5.0 — capture the evidence set into
 // docs/screenshots/ for eye inspection and the README.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,6 +48,15 @@ try {
   await page.screenshot({ path: path.join(shots, 'win-flourish-1280x720.png') });
   await page.waitForTimeout(1000);
   await page.screenshot({ path: path.join(shots, 'complete-1280x720.png') });
+  // active play, late game: rose gel in, shadows mid-scene (scorecard)
+  await goto('?level=12');
+  await page.evaluate(() => {
+    const g = window.__shadowTheatre;
+    g.save().applause = 6;
+    for (const a of ['gel:rose', 'E', 'E', 'S']) g.act(a);
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(shots, 'active-1280x720.png') });
   // fail state: waste stage 12's budget on lamp toggles
   await goto('?level=12');
   await page.evaluate(() => {
@@ -55,6 +64,19 @@ try {
   });
   await page.waitForTimeout(1100);
   await page.screenshot({ path: path.join(shots, 'fail-1280x720.png') });
+  // desktop-first evidence at 1920x1080
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await goto('');
+  await page.waitForTimeout(1400);
+  await page.screenshot({ path: path.join(shots, 'menu-1920x1080.png') });
+  await goto('?level=12');
+  await page.evaluate(() => {
+    const g = window.__shadowTheatre;
+    g.save().applause = 6;
+    for (const a of ['gel:rose', 'E', 'E', 'S']) g.act(a);
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(shots, 'active-1920x1080.png') });
   console.log('screenshots written to', shots);
 } finally {
   await close();
