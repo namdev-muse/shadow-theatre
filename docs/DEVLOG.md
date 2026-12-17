@@ -1,4 +1,19 @@
-# The Shadow Theatre — devlog
+# Devlog
+
+## v0.3.0 — Twelve scenes in three acts (2026-12-17, game #50 M3)
+
+The full round structure: six new scenes (stages 7–12) complete
+three acts of four — Act I 7/11/9/13, Act II 8/17/11/15, Act III
+10/17/13/20, sawtooth throughout, every par solver-certified and
+bot-gated (random 0/500, spam and no-input fail). Act III layouts
+were scramble-searched from a solved arrangement; stage 10's
+upstage flat is load-bearing (par 17 → 15 without it) and stage
+11 starts with a shadow on a moon. The foyer now carries act
+headings with per-act completion counts, compacted so all three
+acts fit one ticket at 1280×720. Lamp work is load-bearing in
+nine of the twelve scenes; stage 9 is the honest-pushing rest.
+Next: M4 binds the sealed systems — coloured gels, the applause
+economy and draught gusts.
 
 ## v0.2.0 — Act II: boat, tower, second moon (2026-12-17, game #50 M2)
 
