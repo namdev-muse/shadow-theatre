@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shadow Theatre — a shadow-puppet puzzle</title>
+<meta name="description" content="Step the puppeteer, push the prop cutouts, raise and lower the lamp — and land every shadow on its golden sun before the steps run out.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="The Shadow Theatre game screen"></canvas>
+
+<!-- In-play ticket HUD -->
+<div id="hud" class="hidden">
+  <div class="ticket hud-ticket">
+    <div class="ticket-stub">ADMIT&nbsp;ONE</div>
+    <div class="hud-main">
+      <div id="hud-stage" class="hud-stage">Act I · Stage 1</div>
+      <div class="hud-row">
+        <div class="hud-steps"><span id="hud-steps-left">10</span><small>steps left</small></div>
+        <div class="hud-meta">
+          <div id="hud-suns">☀ 0/2 suns lit</div>
+          <div id="hud-lamp">Lamp: low · shadows climb</div>
+          <div id="hud-par">Par 7 · best —</div>
+        </div>
+      </div>
+      <div id="hud-message" class="hud-message" role="status"></div>
+    </div>
+  </div>
+  <div class="hud-buttons">
+    <button id="btn-restage" class="brass-btn" title="Restage (R)">↺ Restage</button>
+    <button id="btn-pause" class="brass-btn" title="Pause (P)">❚❚ Pause</button>
+    <button id="btn-mute" class="brass-btn" title="Mute (M)">♪ Sound</button>
+    <button id="btn-menu" class="brass-btn" title="Back to the foyer (Esc)">⌂ Foyer</button>
+  </div>
+  <div id="pads" aria-label="Direction pads">
+    <button class="pad pad-n" data-act="N" title="Step north (↑ / W)">▲</button>
+    <button class="pad pad-w" data-act="W" title="Step west (← / A)">◀</button>
+    <button id="pad-lamp" class="pad pad-lamp" data-act="lamp" title="Raise / lower the lamp (L)">🕯</button>
+    <button class="pad pad-e" data-act="E" title="Step east (→ / D)">▶</button>
+    <button class="pad pad-s" data-act="S" title="Step south (↓ / S)">▼</button>
+  </div>
+</div>
+
+<!-- Foyer / menu -->
+<div id="menu">
+  <div class="ticket menu-ticket">
+    <div class="menu-eyebrow">✦ &nbsp;EST. TONIGHT · ONE LAMP · ONE SCREEN&nbsp; ✦</div>
+    <h1>The Shadow<br>Theatre</h1>
+    <p class="menu-sub">Step the puppeteer. Push the prop cutouts. Raise and lower
+      the lamp — and land every shadow on its golden sun, clear of the silver moon.</p>
+    <div id="stage-cards"></div>
+    <div class="sealed-row" aria-label="Coming in later acts">
+      <span class="sealed-chip" title="Sealed until a later act">? Coloured gels</span>
+      <span class="sealed-chip" title="Sealed until a later act">? Applause &amp; the lamp rail</span>
+      <span class="sealed-chip" title="Sealed until a later act">? Draughts from the wings</span>
+    </div>
+    <div class="menu-how">
+      <span><b>←↑↓→ / WASD</b> step &amp; push</span>
+      <span><b>L</b> lamp height</span>
+      <span><b>R</b> restage</span>
+      <span><b>P</b> pause</span>
+      <span><b>M</b> mute</span>
+    </div>
+    <div class="menu-foot">
+      <span id="menu-applause">Applause banked: 0</span>
+      <label><input type="checkbox" id="opt-shake"> Reduce shake</label>
+      <label><input type="checkbox" id="opt-flash"> Reduce flashing</label>
+      <span id="menu-version"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Scene-complete / curtain panel -->
+<div id="curtain" class="hidden">
+  <div class="ticket curtain-ticket">
+    <div class="ticket-stub">ENCORE</div>
+    <div class="curtain-main">
+      <h2 id="curtain-title">The scene is complete</h2>
+      <p id="curtain-text"></p>
+      <div class="curtain-buttons">
+        <button id="btn-next" class="brass-btn big">Next scene ▶</button>
+        <button id="btn-again" class="brass-btn big">↺ Play it again</button>
+        <button id="btn-foyer" class="brass-btn big">⌂ Foyer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="paused" class="hidden">
+  <div class="ticket curtain-ticket">
+    <div class="ticket-stub">INTERVAL</div>
+    <div class="curtain-main">
+      <h2>Interval</h2>
+      <p>The lamp is trimmed and the puppets rest.</p>
+      <div class="curtain-buttons">
+        <button id="btn-resume" class="brass-btn big">▶ Resume</button>
+        <button id="btn-pause-foyer" class="brass-btn big">⌂ Foyer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
