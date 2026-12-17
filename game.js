@@ -147,7 +147,7 @@ function updateSystems(stage) {
       b.classList.toggle('active', b.dataset.gel === state.gel);
       b.disabled = state.status !== 'playing' || b.dataset.gel === state.gel || state.gelChangesLeft <= 0;
     });
-    els.gelLeft.textContent = `${state.gelChangesLeft} change${state.gelChangesLeft === 1 ? '' : 's'} left`;
+    els.gelLeft.textContent = `${state.gelChangesLeft} change${state.gelChangesLeft === 1 ? '' : 's'} left · 1 step each`;
   }
   els.ecoRow.style.display = stage.economyEnabled ? '' : 'none';
   if (stage.economyEnabled) {
@@ -287,13 +287,14 @@ function act(action) {
     sfx.sunLit();
     setMessage(`The ${gelLit.tint} sun drinks the colour — it stays lit now, whatever the lamp wears.`);
   }
+  if (ev.moonCovered && state.status === 'playing' && !gustEv) {
+    setMessage('Careful — a shadow covers the silver moon. The scene cannot end like this.', true);
+  }
   if (gustEv && state.status === 'playing') {
     noiseBurst(0.35, 0.1, 0, 700);
-    setMessage(`≋ A draught from the wings slides ${gustEv.moved.map((k) => PROP_NAMES[k]).join(' and ')} ${DIR_WORD[gustEv.dir]}!`, true);
+    setMessage(`≋ A draught from the wings slides ${gustEv.moved.map((k) => PROP_NAMES[k]).join(' and ')} ${DIR_WORD[gustEv.dir]}!` +
+      (ev.moonCovered ? ' And a shadow now covers the moon…' : ''), true);
     if (!save.reduceShake) trauma = Math.min(1, trauma + 0.22);
-  }
-  if (ev.moonCovered && state.status === 'playing') {
-    setMessage('Careful — a shadow covers the silver moon. The scene cannot end like this.', true);
   }
   lastGoldLit = ev.goldLit;
   updateHud();
