@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.1.0 — pure deterministic sim.
+// The Shadow Theatre v0.2.0 — pure deterministic sim.
 // No DOM, no canvas, no Math.random in the sim. A warm lamp at
 // stage-left throws every cutout's shadow onto the paper screen:
 // shadow cell = cutout cell + projection offset. The lamp height
@@ -23,7 +23,7 @@
 //  (c) draught gusts — on gust stages, every N paid steps a gust
 //      slides loose props one cell in a telegraphed direction.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const GRID_W = 9;
 export const GRID_H = 6;
@@ -60,9 +60,13 @@ export const NOTCH_MAX = 1;
 // y 0..5 top→bottom. Gold marks may carry a `tint` (gel system,
 // M4); M1 marks are untinted. `par` is solver-certified in tests;
 // budget = par + 3.
-// M1 layouts were design-searched against the exact solver and
+// Layouts were design-searched against the exact solver and
 // bot-gated (random 0/500 in tests, 0/2000 across extra seed bases
-// at design time; spam bots fail): sawtooth pars 7/11/9.
+// at design time; spam bots fail): sawtooth pars 7/11/9 (Act I),
+// 13/8/17 (Act II — boat enters stage 4, tower + second moon
+// stage 5, all three props + four suns stage 6). Stage 4's flat
+// at (3,3) is load-bearing: without it par drops 13 -> 12, so
+// push order around the flat is a real decision.
 export const STAGES = [
   {
     id: 1, name: 'The Pine and the Sun', act: 'Act I',
@@ -93,6 +97,36 @@ export const STAGES = [
     gold: [{ x: 5, y: 3 }, { x: 7, y: 2 }, { x: 2, y: 3 }],
     moons: [{ x: 2, y: 1 }],
     par: 9, budget: 12,
+  },
+  {
+    id: 4, name: 'The Boat on the Paper Sea', act: 'Act II',
+    hint: 'The little boat joins the company. The painted flat amidships decides which cutout you slide first.',
+    hero: { x: 4, y: 3 }, lamp: 'high',
+    props: [{ kind: 'boat', x: 4, y: 2 }, { kind: 'tree', x: 2, y: 2 }],
+    walls: [{ x: 0, y: 3 }, { x: 7, y: 2 }, { x: 5, y: 0 }, { x: 3, y: 3 }],
+    gold: [{ x: 3, y: 2 }, { x: 7, y: 5 }, { x: 6, y: 5 }],
+    moons: [{ x: 7, y: 3 }],
+    par: 13, budget: 16,
+  },
+  {
+    id: 5, name: 'The Tower and Two Moons', act: 'Act II',
+    hint: 'The tower enters, and a second moon with it. One cutout already stands where its shadow belongs — mind you do not move it.',
+    hero: { x: 4, y: 4 }, lamp: 'low',
+    props: [{ kind: 'tower', x: 4, y: 1 }, { kind: 'house', x: 3, y: 0 }],
+    walls: [{ x: 7, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 0 }, { x: 0, y: 5 }],
+    gold: [{ x: 7, y: 3 }, { x: 5, y: 1 }, { x: 8, y: 2 }],
+    moons: [{ x: 8, y: 0 }, { x: 5, y: 2 }],
+    par: 8, budget: 11,
+  },
+  {
+    id: 6, name: 'The Harbour at Closing Time', act: 'Act II',
+    hint: 'Boat, tower and pine; four suns, two moons. Two suns start lit — the arrangement that keeps them is not the one that finishes.',
+    hero: { x: 1, y: 0 }, lamp: 'low',
+    props: [{ kind: 'boat', x: 0, y: 4 }, { kind: 'tower', x: 1, y: 2 }, { kind: 'tree', x: 3, y: 2 }],
+    walls: [{ x: 7, y: 1 }, { x: 8, y: 3 }, { x: 6, y: 0 }, { x: 7, y: 5 }],
+    gold: [{ x: 6, y: 2 }, { x: 3, y: 5 }, { x: 5, y: 1 }, { x: 2, y: 3 }],
+    moons: [{ x: 2, y: 1 }, { x: 2, y: 4 }],
+    par: 17, budget: 20,
   },
 ];
 

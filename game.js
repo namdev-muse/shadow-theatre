@@ -1,4 +1,4 @@
-// The Shadow Theatre v0.1.0 — a shadow-puppet theatre puzzle.
+// The Shadow Theatre v0.2.0 — a shadow-puppet theatre puzzle.
 // Vanilla Canvas 2D, no build step. Pure sim lives in physics.js;
 // this file is presentation, input, audio and save data only.
 import {
@@ -30,11 +30,14 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 let audioCtx = null;
 function audio() {
   if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 function tone(freq, dur, type = 'sine', gain = 0.12, when = 0, slideTo = null) {
   if (save.muted) return;
+  try { toneInner(freq, dur, type, gain, when, slideTo); } catch { /* audio torn down mid-navigation */ }
+}
+function toneInner(freq, dur, type, gain, when, slideTo) {
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + when;
   const osc = ac.createOscillator(), g = ac.createGain();
@@ -47,6 +50,9 @@ function tone(freq, dur, type = 'sine', gain = 0.12, when = 0, slideTo = null) {
 }
 function noiseBurst(dur, gain = 0.08, when = 0, freq = 1800) {
   if (save.muted) return;
+  try { noiseInner(dur, gain, when, freq); } catch { /* audio torn down mid-navigation */ }
+}
+function noiseInner(dur, gain, when, freq) {
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + when;
   const len = Math.max(1, (dur * ac.sampleRate) | 0);
@@ -135,7 +141,7 @@ function buildCards() {
       `<div class="card-name">${locked ? '🔒 ' : ''}${stage.name}</div>` +
       `<div class="card-meta">${locked
         ? 'The curtain stays closed until the scene before it is complete.'
-        : `Par ${stage.par} · ${stage.budget} steps · ${stage.gold.length} suns · ${stage.moons.length} moon` +
+        : `Par ${stage.par} · ${stage.budget} steps · ${stage.gold.length} suns · ${stage.moons.length} moon${stage.moons.length === 1 ? '' : 's'}` +
           (save.best[stage.id] ? `<br>Best: ${save.best[stage.id]} steps` : '')}</div>`;
     btn.addEventListener('click', () => { sfx.ui(); startStage(i); });
     els.cards.appendChild(btn);

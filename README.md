@@ -11,6 +11,8 @@ finish the scene before your steps run out.
 
 ![Stage 2 — The Cottage at Dusk](docs/screenshots/stage2-1280x720.png)
 
+![Stage 6 — The Harbour at Closing Time](docs/screenshots/stage6-1280x720.png)
+
 ## How to play
 
 - **Arrow keys / WASD** (or the brass pads) — step one cell; stepping
@@ -59,14 +61,24 @@ unlocks all stage cards.
 ## Tests
 
 ```sh
-node tests/smoke.js        # sim + wiring (56 checks)
+node tests/smoke.js        # sim + wiring (81 checks)
 node tests/bot.js          # solver clears at par; degenerate bots fail
 node tests/render-check.js # headless Firefox: menu, keyboard win, size sweep
 node tests/tail-check.js   # last stage clear + honest fail path
 node tests/screenshots.js  # evidence captures into docs/screenshots/
 ```
 
+## The scenes
+
+Act I teaches step-and-shadow, the push and the lamp lever
+(pars 7/11/9). Act II (v0.2.0) brings the little boat (stage 4,
+whose amidships flat makes push order a real decision), the tower
+and a second silver moon (stage 5 — one cutout already stands
+where its shadow belongs), and a harbour finale with boat, tower
+and pine, four suns and two moons (stage 6, par 17, two suns
+starting lit as a trap). Sawtooth pars: 7/11/9/13/8/17.
+
 ## Status
 
-v0.1.0 — Act I, three stages (pars 7/11/9, sawtooth). Built with
-vanilla Canvas 2D. MIT licensed.
+v0.2.0 — Act I + Act II, six stages. Built with vanilla Canvas 2D.
+MIT licensed.
