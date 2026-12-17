@@ -1,5 +1,33 @@
 # Devlog
 
+## v0.4.0 — Act III binds the depth systems (2026-12-17, game #50 M4)
+
+The three systems seeded in the sim at M1 are live, one at a time
+then combined. Stage 9 *The Rose Gel* (par 11) teaches gels: a
+tinted sun only drinks a matching shadow, and once lit the dyed
+paper holds the colour (latched) — necessary, because with every
+shadow sharing one tint, rose+teal suns could never be lit
+simultaneously; latching turns them into a sequencing decision.
+Design lesson from the solver: tint the HARD sun — tinting an easy
+one lets the latch trivialise the scene (stage 9 par 10 → 5).
+Stage 10 *The Draught from the Wings* (par 15) is a new layout
+scramble-searched around a westward gust every 4 steps; the wind
+does real pushing (par 16 without it, three gusts on the par
+line), telegraphed by streaks that quicken as the gust step nears
+plus a countdown in the systems ticket. Stage 11 *The Keeper's
+Requests* (par 13) sequences teal then rose and opens the applause
+economy: banked applause buys a lamp-rail nudge (2) or an extra
+step (3), never counted toward par — its ablation is a rescue
+proof (a wasted line that fails unaided wins with a bought step).
+Stage 12 *The Whole Company* (par 19) runs all three systems at
+once; removing the draught raises par to 21, removing the rose
+tint drops it to 18. Systems UI is a second ticket stub (gel
+buttons, house requests, draught countdown) that only appears in
+Act III; shadows and the lamp beam take the gel colour, latched
+suns wear a check. Smoke 137/137, bot 48/48 (random bots now also
+throw gels), render-check 63/63, tail-check 8/8. Next: M5 PEAK
+graphics + menu max-out.
+
 ## v0.3.0 — Twelve scenes in three acts (2026-12-17, game #50 M3)
 
 The full round structure: six new scenes (stages 7–12) complete
